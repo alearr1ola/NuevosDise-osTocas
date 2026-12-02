@@ -63,7 +63,6 @@ public class ServiceAuth {
         boolean passwordMatches = PasswordHasher.matches(password, storedHash != null ? storedHash : DUMMY_HASH);
         boolean active = user.map(u -> Boolean.TRUE.equals(u.getStatus())).orElse(false);
 
-        // One answer for "no such account", "wrong password" and "account disabled"
         if (storedHash == null || !passwordMatches || !active) {
             limiter.recordFailure(key);
             return AuthResult.invalid();

@@ -208,13 +208,6 @@
       </div>
 
       <div class="form-group">
-        <label for="regAbogado">Abogado de audiencia</label>
-        <select id="regAbogado" class="form-select" required>
-          <option value="" disabled selected>Cargando abogados…</option>
-        </select>
-      </div>
-
-      <div class="form-group">
         <label for="regEstado">Estado inicial</label>
         <div class="d-flex align-items-center gap-2 mt-1">
           <label class="switch-toggle">
@@ -308,7 +301,7 @@
   </div>
 </dialog>
 
-<script src="${pageContext.request.contextPath}/assets/js/mesas.js?v=1.3"></script>
+<script src="${pageContext.request.contextPath}/assets/js/mesas.js?v=1.4"></script>
 </body>
 </html>
 
