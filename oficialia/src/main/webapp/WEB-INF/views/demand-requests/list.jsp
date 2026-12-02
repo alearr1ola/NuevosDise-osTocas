@@ -175,6 +175,38 @@
       Mostrando <c:out value="${page.firstItem}" />–<c:out value="${page.lastItem}" />
       de <c:out value="${page.totalItems}" />
     </span>
+    <c:if test="${page.totalPages > 1}">
+      <%-- Every page link keeps the filters; only the page number changes --%>
+      <c:url var="pageBase" value="/demand-requests">
+        <c:param name="folio" value="${filter.folio}" />
+        <c:param name="plaintiff" value="${filter.plaintiff}" />
+        <c:param name="defendant" value="${filter.defendant}" />
+        <c:param name="matter" value="${filter.matter}" />
+        <c:param name="status" value="${filter.statusName}" />
+        <c:param name="receivedFrom" value="${filter.receivedFrom}" />
+        <c:param name="receivedTo" value="${filter.receivedTo}" />
+      </c:url>
+      <c:set var="previousUrl" value="${pageBase}&amp;page=${page.number - 1}" />
+      <c:set var="nextUrl" value="${pageBase}&amp;page=${page.number + 1}" />
+      <nav aria-label="Páginas de solicitudes">
+        <ul class="pagination mb-0">
+          <li class="page-item ${page.first ? 'disabled' : ''}">
+            <a class="page-link" href="${page.first ? '#' : previousUrl}"
+               aria-label="Anterior">&laquo;</a>
+          </li>
+          <c:forEach var="number" begin="1" end="${page.totalPages}">
+            <li class="page-item ${number == page.number ? 'active' : ''}">
+              <a class="page-link" href="${pageBase}&amp;page=${number}"
+                 ${number == page.number ? 'aria-current="page"' : ''}><c:out value="${number}" /></a>
+            </li>
+          </c:forEach>
+          <li class="page-item ${page.last ? 'disabled' : ''}">
+            <a class="page-link" href="${page.last ? '#' : nextUrl}"
+               aria-label="Siguiente">&raquo;</a>
+          </li>
+        </ul>
+      </nav>
+    </c:if>
   </div>
 </div>
 
