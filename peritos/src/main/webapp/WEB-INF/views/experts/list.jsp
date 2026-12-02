@@ -13,12 +13,6 @@
   </div>
 </header>
 
-<c:if test="${not empty expertUpdated}">
-  <div class="alert alert-mor-success" role="status">
-    Los datos de <c:out value="${expertUpdated}" /> se guardaron correctamente.
-  </div>
-</c:if>
-
 <section class="summary-cards" aria-label="Resumen">
   <div class="summary-card"><strong><c:out value="${summary.total}" /></strong><span>Peritos registrados</span></div>
   <div class="summary-card"><strong><c:out value="${summary.active}" /></strong><span>Activos</span></div>
