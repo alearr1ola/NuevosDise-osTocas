@@ -3,6 +3,7 @@ package mx.edu.utez.judicial.oficialia.service;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import mx.edu.utez.judicial.oficialia.dao.CatalogDao;
 import mx.edu.utez.judicial.oficialia.dao.DemandRequestDao;
 import mx.edu.utez.judicial.oficialia.dao.OficialiaDaos;
 import mx.edu.utez.judicial.oficialia.exception.AccessDeniedException;
@@ -11,6 +12,7 @@ import mx.edu.utez.judicial.oficialia.model.DemandRequest;
 import mx.edu.utez.judicial.oficialia.model.DemandRequestFilter;
 import mx.edu.utez.judicial.oficialia.model.RequestStatus;
 import mx.edu.utez.judicial.oficialia.model.ResultPage;
+import mx.edu.utez.judicial.oficialia.model.SubjectMatter;
 
 /**
  * Queries the demand requests of the user's court (RF 3.2 and 3.3).
@@ -21,13 +23,19 @@ public class DemandRequestService {
     public static final int PAGE_SIZE = 10;
 
     private final DemandRequestDao demandRequestDao;
+    private final CatalogDao catalogDao;
 
     public DemandRequestService() {
         this(OficialiaDaos.demandRequests());
     }
 
     public DemandRequestService(DemandRequestDao demandRequestDao) {
+        this(demandRequestDao, OficialiaDaos.catalogs());
+    }
+
+    public DemandRequestService(DemandRequestDao demandRequestDao, CatalogDao catalogDao) {
         this.demandRequestDao = demandRequestDao;
+        this.catalogDao = catalogDao;
     }
 
     /**
@@ -44,6 +52,11 @@ public class DemandRequestService {
                 .sorted(Comparator.comparing(DemandRequest::getFolio).reversed())
                 .toList();
         return ResultPage.of(found, page, PAGE_SIZE);
+    }
+
+    /** Every subject matter of the catalog, also the inactive ones, since old requests may have them. */
+    public List<String> subjectMatterNames() {
+        return catalogDao.findSubjectMatters().stream().map(SubjectMatter::getName).sorted().toList();
     }
 
     public List<DemandRequest> search(String courtName, String text, RequestStatus status) {
