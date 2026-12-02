@@ -1,5 +1,6 @@
 package mx.edu.utez.judicial.peritos.service;
 
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -99,7 +100,7 @@ public class ExpertService {
     }
 
     public ExpertSummary summary() {
-        return ExpertSummary.of(expertDao.findAll());
+        return ExpertSummary.of(expertDao.findAll(), LocalDate.now());
     }
 
     public Expert get(long id) {
