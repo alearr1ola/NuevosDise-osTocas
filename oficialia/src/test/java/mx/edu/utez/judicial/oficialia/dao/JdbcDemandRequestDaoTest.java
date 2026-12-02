@@ -19,6 +19,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import mx.edu.utez.judicial.common.db.Database;
 import mx.edu.utez.judicial.oficialia.model.DemandRequest;
+import mx.edu.utez.judicial.oficialia.model.DuplicityWarning;
+import mx.edu.utez.judicial.oficialia.model.Party;
+import mx.edu.utez.judicial.oficialia.model.PartyRole;
 import mx.edu.utez.judicial.oficialia.model.NewUserAccount;
 import mx.edu.utez.judicial.oficialia.model.RequestStatus;
 import mx.edu.utez.judicial.oficialia.model.User;
@@ -118,6 +121,17 @@ class JdbcDemandRequestDaoTest {
     }
 
     @Test
+    void keepsTheObservationsOfTheRulingInTheAuditLog() throws Exception {
+        dao.admit(pending("S-000127/2026"), clerk, RULED_AT, "Se recibió el original en ventanilla");
+        dao.reject(pending("S-000126/2026"), "Falta la firma del promovente.", clerk, RULED_AT, "Se avisó al abogado");
+
+        assertEquals(1, count("SELECT COUNT(*) FROM audit_log WHERE action = 'REQUEST_ADMITTED' "
+            + "AND entity_id = 'S-000127/2026' AND details LIKE '%Se recibió el original en ventanilla%'"));
+        assertEquals(1, count("SELECT COUNT(*) FROM audit_log WHERE action = 'REQUEST_REJECTED' "
+            + "AND entity_id = 'S-000126/2026' AND details LIKE '%Se avisó al abogado%'"));
+    }
+
+    @Test
     void rejectsWithTheReasonAndOpensNoCaseFile() throws Exception {
         long caseFiles = count("SELECT COUNT(*) FROM case_files");
 
@@ -205,5 +219,33 @@ class JdbcDemandRequestDaoTest {
             rows.next();
             return rows.getInt(1);
         }
+    }
+
+    @Test
+    void correctsAPendingRequestAndWritesTheAuditLog() throws Exception {
+        DemandRequest current = dao.findByFolio("S-000127/2026").orElseThrow();
+        DemandRequest corrected = new DemandRequest(current.getFolio(), current.getReceivedDate(),
+            current.getCourtName(), current.getCourtCode(), "Civil", current.getPlaintiff(),
+            Party.unidentified(PartyRole.DEFENDANT), "Lic. Rosa Campos", current.getCapturedBy(),
+            current.getAnnexes(), null);
+
+        dao.correct(corrected, new DuplicityWarning("Juzgado de Jojutla", "Civil", "Continuó con la corrección"),
+            clerk, RULED_AT);
+
+        DemandRequest saved = dao.findByFolio("S-000127/2026").orElseThrow();
+        assertEquals("Civil", saved.getMatter());
+        assertEquals("Lic. Rosa Campos", saved.getLegalRepresentative());
+        assertFalse(saved.getDefendant().isIdentified());
+        assertEquals("Juzgado de Jojutla", saved.getDuplicityWarning().getCourtName());
+        assertEquals(current.getAnnexes().size(), saved.getAnnexes().size());
+        assertTrue(auditEntries().contains("USER|lmendez@utez.edu.mx|REQUEST_CORRECTED|S-000127/2026"));
+    }
+
+    @Test
+    void refusesToCorrectARuledRequest() {
+        DemandRequest request = pending("S-000127/2026");
+        dao.admit(request, clerk, RULED_AT);
+
+        assertThrows(IllegalStateException.class, () -> dao.correct(request, null, clerk, RULED_AT));
     }
 }
