@@ -74,6 +74,10 @@ public class Expert {
         return subjects;
     }
 
+    public String getSubjectsText() {
+        return String.join(", ", subjects.stream().map(Subject::getLabel).toList());
+    }
+
     public CertificationStatus getCertificationStatus() {
         return certificationStatus;
     }

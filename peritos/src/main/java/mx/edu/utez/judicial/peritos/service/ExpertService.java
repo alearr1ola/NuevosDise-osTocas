@@ -10,8 +10,13 @@ import mx.edu.utez.judicial.peritos.dao.SpecialtyCatalog;
 import mx.edu.utez.judicial.peritos.exception.NotFoundException;
 import mx.edu.utez.judicial.peritos.model.Expert;
 import mx.edu.utez.judicial.peritos.model.ExpertForm;
+import mx.edu.utez.judicial.peritos.model.ExpertSummary;
+import mx.edu.utez.judicial.peritos.model.ResultPage;
+import mx.edu.utez.judicial.peritos.util.SearchText;
 
 public class ExpertService {
+
+    public static final int PAGE_SIZE = 5;
 
     static final String UNKNOWN_SPECIALTY = "Elija una especialidad de la lista.";
     static final String EMAIL_TAKEN = "Ya existe un perito con este correo electrónico.";
@@ -78,6 +83,23 @@ public class ExpertService {
         } catch (DuplicateExpertException e) {
             return Saving.rejected(duplicateError(e));
         }
+    }
+
+    public ResultPage<Expert> search(String text, String subjectCode, Boolean active, int page) {
+        String key = SearchText.key(text);
+        List<Expert> matches = expertDao.findAll().stream()
+            .filter(expert -> active == null || expert.isActive() == active)
+            .filter(expert -> subjectCode == null || subjectCode.isEmpty()
+                || expert.getSubjects().stream().anyMatch(subject -> subject.name().equals(subjectCode)))
+            .filter(expert -> key.isEmpty()
+                || SearchText.key(expert.getFullName()).contains(key)
+                || SearchText.key(expert.getSubjectsText()).contains(key))
+            .toList();
+        return ResultPage.of(matches, page, PAGE_SIZE);
+    }
+
+    public ExpertSummary summary() {
+        return ExpertSummary.of(expertDao.findAll());
     }
 
     public Expert get(long id) {
