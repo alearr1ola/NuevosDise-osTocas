@@ -39,13 +39,15 @@
         <div class="col-lg-4">
           <label for="firstName" class="form-label ${not empty errors.firstName ? 'is-invalid' : ''}">Nombre(s) *</label>
           <input id="firstName" name="firstName" class="form-control ${not empty errors.firstName ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.firstName}' />" placeholder="Ej. Ana" maxlength="80">
+                 value="<c:out value='${form.firstName}' />" placeholder="Ej. Ana" maxlength="80"
+                 data-only="letters" data-message="Use solo letras.">
           <div class="invalid-feedback"><c:out value="${errors.firstName}" /></div>
         </div>
         <div class="col-lg-4">
           <label for="lastName" class="form-label ${not empty errors.lastName ? 'is-invalid' : ''}">Apellidos *</label>
           <input id="lastName" name="lastName" class="form-control ${not empty errors.lastName ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.lastName}' />" placeholder="Ej. López Ruiz" maxlength="80">
+                 value="<c:out value='${form.lastName}' />" placeholder="Ej. López Ruiz" maxlength="80"
+                 data-only="letters" data-message="Use solo letras.">
           <div class="invalid-feedback"><c:out value="${errors.lastName}" /></div>
         </div>
         <div class="col-lg-4">
@@ -62,14 +64,16 @@
         <div class="col-lg-4">
           <label for="phone" class="form-label ${not empty errors.phone ? 'is-invalid' : ''}">Teléfono</label>
           <input id="phone" name="phone" type="tel" class="form-control ${not empty errors.phone ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.phone}' />" placeholder="777 000 0000" maxlength="20">
+                 value="<c:out value='${form.phone}' />" placeholder="777 000 0000" maxlength="10" inputmode="numeric"
+                 data-only="digits" data-message="Use solo números.">
           <div class="invalid-feedback"><c:out value="${errors.phone}" /></div>
         </div>
         <div class="col-lg-4">
           <label for="professionalLicense" class="form-label ${not empty errors.professionalLicense ? 'is-invalid' : ''}">Cédula profesional *</label>
           <input id="professionalLicense" name="professionalLicense"
                  class="form-control ${not empty errors.professionalLicense ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.professionalLicense}' />" placeholder="Número de cédula" maxlength="20">
+                 value="<c:out value='${form.professionalLicense}' />" placeholder="Número de cédula" maxlength="20" inputmode="numeric"
+                 data-only="digits" data-message="Use solo números.">
           <div class="invalid-feedback"><c:out value="${errors.professionalLicense}" /></div>
         </div>
         <div class="col-lg-4">

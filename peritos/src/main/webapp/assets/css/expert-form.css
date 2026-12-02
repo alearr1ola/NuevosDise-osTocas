@@ -72,3 +72,7 @@
 .suggest-empty {
   color: var(--mor-text-muted);
 }
+
+#expertForm .subject-picker .dropdown-menu {
+  background: var(--mor-white);
+}

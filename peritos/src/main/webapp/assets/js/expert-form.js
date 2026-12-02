@@ -300,3 +300,43 @@ window.expertSuggest = (function () {
     return { show: values.length > 0, values: values, highlight: '' };
   });
 })();
+
+(function () {
+  const rules = {
+    letters: /[^\p{L} ]/gu,
+    digits: /[^0-9]/g
+  };
+
+  document.querySelectorAll('[data-only]').forEach(function (input) {
+    const rule = rules[input.dataset.only];
+    const feedback = input.parentElement.querySelector('.invalid-feedback');
+    const original = feedback ? feedback.textContent : '';
+    let timer = null;
+
+    function warn() {
+      input.classList.add('is-invalid');
+      if (feedback) {
+        feedback.textContent = input.dataset.message;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (!original) {
+          input.classList.remove('is-invalid');
+        }
+        if (feedback) {
+          feedback.textContent = original;
+        }
+      }, 2500);
+    }
+
+    input.addEventListener('input', function () {
+      const cleaned = input.value.replace(rule, '');
+      if (cleaned !== input.value) {
+        const caret = input.selectionStart - (input.value.length - cleaned.length);
+        input.value = cleaned;
+        input.setSelectionRange(Math.max(caret, 0), Math.max(caret, 0));
+        warn();
+      }
+    });
+  });
+})();
