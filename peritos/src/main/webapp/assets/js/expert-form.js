@@ -307,8 +307,15 @@ window.expertSuggest = (function () {
 (function () {
   const rules = {
     letters: /[^\p{L} ]/gu,
-    digits: /[^0-9]/g
+    digits: /[^0-9]/g,
+    phone: /[^0-9-]/g
   };
+
+  function phoneFormat(value) {
+    const digits = value.replace(/[^0-9]/g, '').slice(0, 10);
+    const parts = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean);
+    return parts.join('-');
+  }
 
   document.querySelectorAll('[data-only]').forEach(function (input) {
     const rule = rules[input.dataset.only];
@@ -337,12 +344,30 @@ window.expertSuggest = (function () {
     input.addEventListener('input', function () {
       const cleaned = input.value.replace(rule, '');
       if (cleaned !== input.value) {
+        warn();
+      }
+      if (input.dataset.only === 'phone') {
+        const digitsBefore = input.value.slice(0, input.selectionStart).replace(/[^0-9]/g, '').length;
+        input.value = phoneFormat(cleaned);
+        let caret = 0;
+        for (let seen = 0; caret < input.value.length && seen < digitsBefore; caret++) {
+          if (/[0-9]/.test(input.value[caret])) {
+            seen++;
+          }
+        }
+        input.setSelectionRange(caret, caret);
+        return;
+      }
+      if (cleaned !== input.value) {
         const caret = input.selectionStart - (input.value.length - cleaned.length);
         input.value = cleaned;
         input.setSelectionRange(Math.max(caret, 0), Math.max(caret, 0));
-        warn();
       }
     });
+
+    if (input.dataset.only === 'phone' && input.value) {
+      input.value = phoneFormat(input.value);
+    }
   });
 })();
 

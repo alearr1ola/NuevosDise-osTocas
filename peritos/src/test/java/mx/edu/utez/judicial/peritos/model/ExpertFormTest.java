@@ -32,7 +32,7 @@ class ExpertFormTest {
         ExpertForm form = validForm();
         form.setFirstName("  Ana   Maria ");
         form.setEmail(" ANA@Peritos.MX ");
-        form.setPhone("777 123 4567");
+        form.setPhone("777-123 4567");
         form.setSubjects(List.of("civ", " fam ", "CIV", ""));
 
         assertEquals("Ana Maria", form.getFirstName());

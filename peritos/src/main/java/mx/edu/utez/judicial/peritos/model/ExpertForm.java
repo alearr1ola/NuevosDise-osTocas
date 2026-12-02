@@ -157,7 +157,7 @@ public class ExpertForm {
     }
 
     public void setPhone(String phone) {
-        this.phone = clean(phone).replace(" ", "");
+        this.phone = clean(phone).replace(" ", "").replace("-", "");
     }
 
     public String getProfessionalLicense() {

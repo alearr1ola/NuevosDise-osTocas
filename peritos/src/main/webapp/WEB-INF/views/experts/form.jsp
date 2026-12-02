@@ -73,8 +73,8 @@
               </c:forEach>
             </select>
             <input id="phone" name="phone" type="tel" class="form-control ${not empty errors.phone ? 'is-invalid' : ''}"
-                   value="<c:out value='${form.phone}' />" placeholder="777 000 0000" maxlength="10" inputmode="numeric"
-                   data-only="digits" data-message="Use solo números.">
+                   value="<c:out value='${form.phone}' />" placeholder="777-000-0000" maxlength="12" inputmode="numeric"
+                   data-only="phone" data-message="Use solo números.">
           </div>
           <div class="invalid-feedback ${not empty errors.phone ? 'd-block' : ''}"><c:out value="${errors.phone}" /></div>
         </div>
