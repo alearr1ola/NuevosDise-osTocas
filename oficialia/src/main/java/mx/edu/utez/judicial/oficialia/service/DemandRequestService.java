@@ -2,7 +2,6 @@ package mx.edu.utez.judicial.oficialia.service;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import mx.edu.utez.judicial.oficialia.dao.CatalogDao;
 import mx.edu.utez.judicial.oficialia.dao.DemandRequestDao;
 import mx.edu.utez.judicial.oficialia.dao.OficialiaDaos;
@@ -10,7 +9,6 @@ import mx.edu.utez.judicial.oficialia.exception.AccessDeniedException;
 import mx.edu.utez.judicial.oficialia.exception.NotFoundException;
 import mx.edu.utez.judicial.oficialia.model.DemandRequest;
 import mx.edu.utez.judicial.oficialia.model.DemandRequestFilter;
-import mx.edu.utez.judicial.oficialia.model.RequestStatus;
 import mx.edu.utez.judicial.oficialia.model.ResultPage;
 import mx.edu.utez.judicial.oficialia.model.SubjectMatter;
 
@@ -39,10 +37,6 @@ public class DemandRequestService {
     }
 
     /**
-     * Finds the court's requests whose folio or parties contain the text and that have the given status.
-     * Blank filters are ignored. Results are sorted from newest to oldest.
-     */
-    /**
      * One page of the requests of the user's court that pass the filter, newest folio first (DFR 3.2). The
      * search never leaves that court.
      */
@@ -57,21 +51,6 @@ public class DemandRequestService {
     /** Every subject matter of the catalog, also the inactive ones, since old requests may have them. */
     public List<String> subjectMatterNames() {
         return catalogDao.findSubjectMatters().stream().map(SubjectMatter::getName).sorted().toList();
-    }
-
-    public List<DemandRequest> search(String courtName, String text, RequestStatus status) {
-        String needle = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
-        return demandRequestDao.findByCourt(courtName).stream()
-                .filter(request -> status == null || request.getStatus() == status)
-                .filter(request -> needle.isEmpty()
-                        || request.getFolio().toLowerCase(Locale.ROOT).contains(needle)
-                        || request.getPartiesText().toLowerCase(Locale.ROOT).contains(needle))
-                .sorted(Comparator.comparing(DemandRequest::getFolio).reversed())
-                .toList();
-    }
-
-    public int countByCourt(String courtName) {
-        return demandRequestDao.findByCourt(courtName).size();
     }
 
     /**

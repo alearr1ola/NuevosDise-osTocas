@@ -14,7 +14,6 @@ import mx.edu.utez.judicial.oficialia.model.DemandRequest;
 import mx.edu.utez.judicial.oficialia.model.DemandRequestFilter;
 import mx.edu.utez.judicial.oficialia.model.Party;
 import mx.edu.utez.judicial.oficialia.model.PartyRole;
-import mx.edu.utez.judicial.oficialia.model.RequestStatus;
 import mx.edu.utez.judicial.oficialia.model.ResultPage;
 import org.junit.jupiter.api.Test;
 
@@ -29,17 +28,22 @@ class DemandRequestServiceTest {
 
     @Test
     void listsOnlyTheRequestsOfTheUsersCourt() {
-        List<DemandRequest> result = service.search(CUAUTLA, "", null);
+        ResultPage<DemandRequest> result = service.search(CUAUTLA, new DemandRequestFilter(), 1);
 
         assertEquals(List.of("S-000002/2026", "S-000001/2026"),
-                result.stream().map(DemandRequest::getFolio).toList());
-        assertEquals(2, service.countByCourt(CUAUTLA));
+                result.getItems().stream().map(DemandRequest::getFolio).toList());
+        assertEquals(2, result.getTotalItems());
     }
 
     @Test
     void filtersByPartyNameAndStatus() {
-        assertEquals(1, service.search(CUAUTLA, "rosa", RequestStatus.PENDING).size());
-        assertTrue(service.search(CUAUTLA, "rosa", RequestStatus.ADMISSIBLE).isEmpty());
+        DemandRequestFilter filter = new DemandRequestFilter();
+        filter.setPlaintiff("rosa");
+        filter.setStatus("PENDING");
+        assertEquals(1, service.search(CUAUTLA, filter, 1).getTotalItems());
+
+        filter.setStatus("ADMISSIBLE");
+        assertTrue(service.search(CUAUTLA, filter, 1).getItems().isEmpty());
     }
 
     @Test
