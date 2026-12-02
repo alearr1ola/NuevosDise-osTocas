@@ -76,3 +76,7 @@
 #expertForm .subject-picker .dropdown-menu {
   background: var(--mor-white);
 }
+
+#specialtyOptions {
+  max-height: 300px;
+}

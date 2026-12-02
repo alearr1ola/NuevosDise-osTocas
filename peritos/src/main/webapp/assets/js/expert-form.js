@@ -204,7 +204,6 @@ window.expertSuggest = (function () {
   const folded = names.map(function (name) {
     return { name: name, text: plain(name), words: plain(name).split(/[\s,-]+/) };
   });
-  const limit = 8;
 
   function inOrder(text, query) {
     for (let start = text.indexOf(query[0]); start >= 0; start = text.indexOf(query[0], start + 1)) {
@@ -252,7 +251,7 @@ window.expertSuggest = (function () {
   window.expertSuggest.attach(input, list, function (value) {
     const query = plain(value.trim());
     if (!query) {
-      return { show: false, values: [] };
+      return { show: true, values: names, highlight: '' };
     }
     const terms = query.split(/\s+/);
     const scored = folded
@@ -264,7 +263,6 @@ window.expertSuggest = (function () {
       .sort(function (a, b) {
         return b.score - a.score || a.entry.name.length - b.entry.name.length || a.entry.name.localeCompare(b.entry.name);
       })
-      .slice(0, limit)
       .map(function (result) { return result.entry.name; });
     const exact = values.length === 1 && plain(values[0]) === query;
     return { show: !exact, values: values, highlight: value.trim() };

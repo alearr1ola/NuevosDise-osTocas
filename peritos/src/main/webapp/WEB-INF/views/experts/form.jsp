@@ -79,7 +79,7 @@
         <div class="col-lg-4">
           <label for="specialty" class="form-label ${not empty errors.specialty ? 'is-invalid' : ''}">Especialidad *</label>
           <div class="suggest">
-            <input id="specialty" name="specialty" class="form-control ${not empty errors.specialty ? 'is-invalid' : ''}"
+            <input id="specialty" name="specialty" class="form-select ${not empty errors.specialty ? 'is-invalid' : ''}"
                    value="<c:out value='${form.specialty}' />" placeholder="Ej. Contabilidad" autocomplete="off"
                    role="combobox" aria-expanded="false" aria-controls="specialtyOptions" aria-autocomplete="list"
                    data-options="<c:out value='${specialtyNames}' />" data-empty="No hay especialidades parecidas.">
