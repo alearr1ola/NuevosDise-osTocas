@@ -80,12 +80,15 @@
             <span aria-current="page">Inicio</span>
           </c:when>
           <c:otherwise>
-            <span>Inicio</span>
+            <c:choose>
+              <c:when test="${not empty crumbParentUrl}">
+                <a href="${ctx}${crumbParentUrl}"><c:out value="${empty crumbParent ? 'Inicio' : crumbParent}" /></a>
+              </c:when>
+              <c:otherwise>
+                <span><c:out value="${empty crumbParent ? 'Inicio' : crumbParent}" /></span>
+              </c:otherwise>
+            </c:choose>
             <span class="app-bar-separator" aria-hidden="true">&rsaquo;</span>
-            <c:if test="${not empty crumbParent}">
-              <span><c:out value="${crumbParent}" /></span>
-              <span class="app-bar-separator" aria-hidden="true">&rsaquo;</span>
-            </c:if>
             <span aria-current="page"><c:out value="${pageTitle}" /></span>
           </c:otherwise>
         </c:choose>

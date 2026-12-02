@@ -55,6 +55,15 @@
   color: var(--mor-text-secondary, #404540);
 }
 
+.app-bar-breadcrumb a {
+  color: var(--mor-text-secondary, #404540);
+  text-decoration: none;
+}
+
+.app-bar-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
 .app-bar-separator {
   color: #566a52;
 }
