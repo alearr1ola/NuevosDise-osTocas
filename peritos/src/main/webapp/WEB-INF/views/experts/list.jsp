@@ -111,7 +111,7 @@
                 <td>
                   <div class="list-actions">
                     <a class="list-action" href="${ctx}/experts/edit?id=${expert.id}"><i class="bi bi-pencil"></i> Editar</a>
-                    <button type="button" class="list-action" data-bs-toggle="modal" data-bs-target="#statusModal"
+                    <button type="button" class="list-action ${expert.active ? 'is-danger' : 'is-success'}" data-bs-toggle="modal" data-bs-target="#statusModal"
                             data-expert-id="${expert.id}" data-expert-name="<c:out value='${expert.fullName}' />"
                             data-expert-active="${expert.active}">
                       <i class="bi bi-power"></i> <c:out value="${expert.active ? 'Desactivar' : 'Activar'}" />
@@ -193,7 +193,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button type="submit" class="btn btn-primary" data-text-deactivate="Desactivar perito" data-text-activate="Activar perito">
+        <button type="submit" class="btn ${statusError.active ? 'btn-primary' : 'btn-danger-mor'}" data-text-deactivate="Desactivar perito" data-text-activate="Activar perito">
           <c:out value="${statusError.active ? 'Activar perito' : 'Desactivar perito'}" />
         </button>
       </div>

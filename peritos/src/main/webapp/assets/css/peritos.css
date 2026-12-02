@@ -604,6 +604,22 @@ button.list-action {
   background: none;
 }
 
+.list-action.is-danger {
+  color: #b3261e;
+}
+
+.list-action.is-danger:hover {
+  color: #8c1d17;
+}
+
+.list-action.is-success {
+  color: #2f7a4b;
+}
+
+.list-action.is-success:hover {
+  color: #1f5a35;
+}
+
 #statusModal .form-label.is-invalid {
   color: #b3261e;
 }
