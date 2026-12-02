@@ -91,7 +91,7 @@
 
       <h2 class="section-card-title mt-4">Materias y certificación</h2>
       <div class="row g-3">
-        <div class="col-lg-4">
+        <div class="col-lg-6">
           <span id="subjectsLabel" class="form-label d-block ${not empty errors.subjects ? 'is-invalid' : ''}">Materias que atiende *</span>
           <div class="dropdown subject-picker">
             <button id="subjectsButton" type="button" aria-labelledby="subjectsLabel"
@@ -116,7 +116,7 @@
           </div>
           <div class="invalid-feedback ${not empty errors.subjects ? 'd-block' : ''}"><c:out value="${errors.subjects}" /></div>
         </div>
-        <div class="col-lg-4">
+        <div class="col-lg-6">
           <label for="certificationExpiry" class="form-label ${not empty errors.certificationExpiry ? 'is-invalid' : ''}">Vigencia de certificación</label>
           <input id="certificationExpiry" name="certificationExpiry" type="date"
                  class="form-control ${not empty errors.certificationExpiry ? 'is-invalid' : ''}"
