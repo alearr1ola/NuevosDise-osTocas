@@ -88,6 +88,71 @@ a.app-bar-notifications:hover {
   }
 }
 
+.toast-container {
+  z-index: 1090;
+}
+
+.toast-mor {
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 30px rgba(35, 45, 31, 0.22);
+}
+
+.toast-mor.is-success {
+  border-left: 5px solid #2f7a4b;
+}
+
+.toast-mor.is-error {
+  border-left: 5px solid #b3261e;
+}
+
+.toast-mor-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 16px 16px 18px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--mor-text);
+}
+
+.toast-mor-body > .bi {
+  flex: 0 0 auto;
+  font-size: 20px;
+  line-height: 22px;
+}
+
+.toast-mor.is-success .toast-mor-body > .bi {
+  color: #2f7a4b;
+}
+
+.toast-mor.is-error .toast-mor-body > .bi {
+  color: #b3261e;
+}
+
+.toast-mor-body > span {
+  flex: 1;
+}
+
+.toast-mor .btn-close {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+#confirmModal .modal-footer {
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+#confirmModal .modal-footer > * {
+  flex: 0 0 auto;
+}
+
 .app-bar {
   position: relative;
   display: flex;
