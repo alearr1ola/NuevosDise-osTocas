@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import mx.edu.utez.judicial.oficialia.exception.ServiceUnavailableException;
 
 /**
- * Hands out desks in turn until the Audiencias team publishes its API in contracts/.
+ * Hands out desks in turn when OFICIALIA_AUDIENCIAS_URL is not set, so development works without Audiencias.
  * Start Tomcat with -Doficialia.hearings.offline=true to try the "desk pending" case.
  */
 public class SampleHearingDeskClient implements HearingDeskClient {

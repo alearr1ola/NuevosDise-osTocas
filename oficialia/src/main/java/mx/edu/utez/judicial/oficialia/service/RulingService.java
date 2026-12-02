@@ -3,8 +3,9 @@ package mx.edu.utez.judicial.oficialia.service;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Locale;
+import java.util.logging.Logger;
 import mx.edu.utez.judicial.oficialia.client.HearingDeskClient;
-import mx.edu.utez.judicial.oficialia.client.SampleHearingDeskClient;
+import mx.edu.utez.judicial.oficialia.client.HearingDeskClients;
 import mx.edu.utez.judicial.oficialia.dao.DemandRequestDao;
 import mx.edu.utez.judicial.oficialia.dao.OficialiaDaos;
 import mx.edu.utez.judicial.oficialia.exception.AccessDeniedException;
@@ -20,7 +21,8 @@ import mx.edu.utez.judicial.oficialia.model.User;
  */
 public class RulingService {
 
-    private static final HearingDeskClient SHARED_DESK_CLIENT = new SampleHearingDeskClient();
+    private static final Logger LOG = Logger.getLogger(RulingService.class.getName());
+    private static final HearingDeskClient SHARED_DESK_CLIENT = HearingDeskClients.fromEnvironment(System::getenv);
 
     private final DemandRequestDao demandRequestDao;
     private final DemandRequestService demandRequestService;
@@ -103,6 +105,8 @@ public class RulingService {
         try {
             return hearingDeskClient.assignDesk(caseFileNumber, matter);
         } catch (ServiceUnavailableException e) {
+            // A wrong key or a subject matter without desks does not fix itself: the log says why it waits
+            LOG.warning(() -> "Desk of " + caseFileNumber + " still pending: " + e.getMessage());
             return null;
         }
     }
