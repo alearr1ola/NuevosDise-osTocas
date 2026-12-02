@@ -58,3 +58,32 @@
     showFiles();
   });
 })();
+
+(function () {
+  const expiry = document.getElementById('certificationExpiry');
+  const state = document.getElementById('expiryState');
+  if (!expiry || !state) {
+    return;
+  }
+
+  function showState() {
+    if (!expiry.value) {
+      state.hidden = true;
+      return;
+    }
+    const parts = expiry.value.split('-');
+    const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const text = parts[2] + '/' + parts[1] + '/' + parts[0];
+    const valid = date >= today;
+    state.textContent = valid ? state.dataset.valid.replace('{date}', text) : state.dataset.expired.replace('{date}', text);
+    state.classList.toggle('is-valid', valid);
+    state.classList.toggle('is-expired', !valid);
+    state.hidden = false;
+  }
+
+  expiry.addEventListener('change', showState);
+  expiry.addEventListener('input', showState);
+  showState();
+})();

@@ -15,9 +15,9 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import mx.edu.utez.judicial.common.api.ApiJson;
 import mx.edu.utez.judicial.peritos.dao.SpecialtyCatalog;
 import mx.edu.utez.judicial.peritos.exception.NotFoundException;
-import mx.edu.utez.judicial.peritos.model.CertificationStatus;
 import mx.edu.utez.judicial.peritos.model.ExpertForm;
 import mx.edu.utez.judicial.peritos.model.Subject;
 import mx.edu.utez.judicial.peritos.service.ExpertDocumentService;
@@ -51,8 +51,6 @@ public class ExpertFormServlet extends HttpServlet {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
                 return;
             }
-        } else {
-            form.setCertificationStatus(CertificationStatus.VALID.name());
         }
         show(request, response, id, form, Map.of());
     }
@@ -70,7 +68,6 @@ public class ExpertFormServlet extends HttpServlet {
         form.setSpecialty(request.getParameter("specialty"));
         String[] subjects = request.getParameterValues("subjects");
         form.setSubjects(subjects == null ? List.of() : Arrays.asList(subjects));
-        form.setCertificationStatus(request.getParameter("certificationStatus"));
         form.setCertificationExpiry(request.getParameter("certificationExpiry"));
 
         List<Upload> uploads = readUploads(request);
@@ -144,8 +141,11 @@ public class ExpertFormServlet extends HttpServlet {
         request.setAttribute("errors", errors);
         request.setAttribute("missingCount", ExpertForm.missingCount(errors));
         request.setAttribute("subjectOptions", Subject.values());
-        request.setAttribute("certificationOptions", CertificationStatus.values());
         request.setAttribute("specialtyBranches", SpecialtyCatalog.getInstance().findAll());
+        request.setAttribute("specialtyNames", ApiJson.write(SpecialtyCatalog.getInstance().findAll().stream()
+            .flatMap(branch -> branch.getSpecialties().stream())
+            .sorted()
+            .toList()));
         request.getRequestDispatcher(VIEW).forward(request, response);
     }
 }

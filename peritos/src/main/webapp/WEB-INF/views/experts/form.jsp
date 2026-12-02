@@ -6,6 +6,7 @@
 <c:set var="crumbParentUrl" value="/experts" />
 <c:set var="activeNav" value="experts" />
 <c:set var="pageScript" value="expert-form.js" />
+<c:set var="pageStyle" value="expert-form.css" />
 <%@ include file="/WEB-INF/views/layout/head.jspf" %>
 <%@ include file="/WEB-INF/views/layout/app-start.jspf" %>
 
@@ -110,21 +111,13 @@
           <div class="invalid-feedback ${not empty errors.subjects ? 'd-block' : ''}"><c:out value="${errors.subjects}" /></div>
         </div>
         <div class="col-lg-4">
-          <label for="certificationStatus" class="form-label ${not empty errors.certificationStatus ? 'is-invalid' : ''}">Certificación</label>
-          <select id="certificationStatus" name="certificationStatus"
-                  class="form-select ${not empty errors.certificationStatus ? 'is-invalid' : ''}">
-            <c:forEach var="status" items="${certificationOptions}">
-              <option value="${status.code}" ${status.code == form.certificationStatus ? 'selected' : ''}><c:out value="${status.label}" /></option>
-            </c:forEach>
-          </select>
-          <div class="invalid-feedback"><c:out value="${errors.certificationStatus}" /></div>
-        </div>
-        <div class="col-lg-4">
           <label for="certificationExpiry" class="form-label ${not empty errors.certificationExpiry ? 'is-invalid' : ''}">Vigencia de certificación</label>
           <input id="certificationExpiry" name="certificationExpiry" type="date"
                  class="form-control ${not empty errors.certificationExpiry ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.certificationExpiry}' />">
+                 value="<c:out value='${form.certificationExpiry}' />" aria-describedby="expiryState">
           <div class="invalid-feedback"><c:out value="${errors.certificationExpiry}" /></div>
+          <p id="expiryState" class="expiry-state" aria-live="polite" hidden
+             data-valid="Vigente hasta el {date}." data-expired="Vencida desde el {date}."></p>
         </div>
       </div>
     </div>

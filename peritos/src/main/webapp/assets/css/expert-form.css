@@ -1,0 +1,13 @@
+.expiry-state {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.expiry-state.is-valid {
+  color: #2f7a4b;
+}
+
+.expiry-state.is-expired {
+  color: #b3261e;
+}
