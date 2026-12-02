@@ -98,7 +98,7 @@ public class JdbcDemandRequestDao implements DemandRequestDao {
     }
 
     @Override
-    public String admit(DemandRequest request, User clerk, LocalDateTime ruledAt) {
+    public String admit(DemandRequest request, User clerk, LocalDateTime ruledAt, String observations) {
         String folio = request.getFolio();
         try (Connection connection = database.getConnection()) {
             connection.setAutoCommit(false);
@@ -128,7 +128,7 @@ public class JdbcDemandRequestDao implements DemandRequestDao {
                 insertStatusChange(connection, folio, RequestStatus.PENDING, RequestStatus.ADMISSIBLE, null,
                     clerk.getFullName(), ruledAt);
                 AuditLog.record(connection, clerk, request.getCourtCode(), "REQUEST_ADMITTED", REQUEST, folio,
-                    null, Map.of("caseFileNumber", number));
+                    null, withObservations(Map.of("caseFileNumber", number), observations));
                 connection.commit();
                 return number;
             } catch (SQLException | RuntimeException e) {
@@ -184,8 +184,22 @@ public class JdbcDemandRequestDao implements DemandRequestDao {
         }
     }
 
+    /**
+     * The ruling observations go to the audit log with the rest of its details (DFR 3.5); null when there is
+     * nothing to keep.
+     */
+    private static Map<String, Object> withObservations(Map<String, Object> details, String observations) {
+        if (observations == null) {
+            return details.isEmpty() ? null : details;
+        }
+        Map<String, Object> all = new LinkedHashMap<>(details);
+        all.put("observations", observations);
+        return all;
+    }
+
     @Override
-    public void reject(DemandRequest request, String reason, User clerk, LocalDateTime ruledAt) {
+    public void reject(DemandRequest request, String reason, User clerk, LocalDateTime ruledAt,
+                       String observations) {
         String folio = request.getFolio();
         try (Connection connection = database.getConnection()) {
             connection.setAutoCommit(false);
@@ -202,7 +216,7 @@ public class JdbcDemandRequestDao implements DemandRequestDao {
                 insertStatusChange(connection, folio, RequestStatus.PENDING, RequestStatus.INADMISSIBLE, reason,
                     clerk.getFullName(), ruledAt);
                 AuditLog.record(connection, clerk, request.getCourtCode(), "REQUEST_REJECTED", REQUEST, folio,
-                    reason, null);
+                    reason, withObservations(Map.of(), observations));
                 connection.commit();
             } catch (SQLException | RuntimeException e) {
                 connection.rollback();
