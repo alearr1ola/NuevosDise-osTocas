@@ -278,3 +278,25 @@ window.expertSuggest = (function () {
     }
   });
 })();
+
+(function () {
+  const input = document.getElementById('email');
+  const list = document.getElementById('emailOptions');
+  if (!input || !list) {
+    return;
+  }
+  const domains = input.dataset.domains.split(',');
+
+  window.expertSuggest.attach(input, list, function (value) {
+    const at = value.indexOf('@');
+    if (at < 1 || value.indexOf('@', at + 1) >= 0) {
+      return { show: false, values: [] };
+    }
+    const user = value.slice(0, at).trim();
+    const typed = value.slice(at + 1).trim().toLowerCase();
+    const values = domains
+      .filter(function (domain) { return domain.startsWith(typed) && domain !== typed; })
+      .map(function (domain) { return user + '@' + domain; });
+    return { show: values.length > 0, values: values, highlight: '' };
+  });
+})();

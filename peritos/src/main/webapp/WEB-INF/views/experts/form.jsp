@@ -50,9 +50,14 @@
         </div>
         <div class="col-lg-4">
           <label for="email" class="form-label ${not empty errors.email ? 'is-invalid' : ''}">Correo electrónico *</label>
-          <input id="email" name="email" type="email" class="form-control ${not empty errors.email ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.email}' />" placeholder="correo@ejemplo.com" maxlength="150">
-          <div class="invalid-feedback"><c:out value="${errors.email}" /></div>
+          <div class="suggest">
+            <input id="email" name="email" type="email" class="form-control ${not empty errors.email ? 'is-invalid' : ''}"
+                   value="<c:out value='${form.email}' />" placeholder="correo@ejemplo.com" maxlength="150" autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-controls="emailOptions" aria-autocomplete="list"
+                   data-domains="gmail.com,outlook.com,hotmail.com,yahoo.com,yahoo.com.mx,icloud.com,live.com,live.com.mx,outlook.es,hotmail.es,prodigy.net.mx,utez.edu.mx">
+            <ul id="emailOptions" class="suggest-list" role="listbox" hidden></ul>
+          </div>
+          <div class="invalid-feedback ${not empty errors.email ? 'd-block' : ''}"><c:out value="${errors.email}" /></div>
         </div>
         <div class="col-lg-4">
           <label for="phone" class="form-label ${not empty errors.phone ? 'is-invalid' : ''}">Teléfono</label>
