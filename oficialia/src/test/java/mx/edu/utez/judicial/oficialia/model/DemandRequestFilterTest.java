@@ -68,4 +68,26 @@ class DemandRequestFilterTest {
 
         assertFalse(filter.matches(sample("S-000126/2026")));
     }
+
+    @Test
+    void filtersByMatterIgnoringCase() {
+        DemandRequestFilter filter = new DemandRequestFilter();
+        filter.setMatter("familiar");
+
+        assertTrue(filter.matches(sample("S-000127/2026")));
+        assertFalse(filter.matches(sample("S-000126/2026")));
+    }
+
+    @Test
+    void filtersByStatusAndIgnoresAnUnknownOne() {
+        DemandRequestFilter filter = new DemandRequestFilter();
+        filter.setStatus("ADMISSIBLE");
+
+        assertTrue(filter.matches(sample("S-000124/2026")));
+        assertFalse(filter.matches(sample("S-000127/2026")));
+
+        filter.setStatus("OTRO");
+        assertTrue(filter.matches(sample("S-000127/2026")));
+        assertFalse(filter.isFiltered());
+    }
 }
