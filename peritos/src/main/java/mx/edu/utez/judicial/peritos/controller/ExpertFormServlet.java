@@ -141,7 +141,6 @@ public class ExpertFormServlet extends HttpServlet {
         request.setAttribute("errors", errors);
         request.setAttribute("missingCount", ExpertForm.missingCount(errors));
         request.setAttribute("subjectOptions", Subject.values());
-        request.setAttribute("specialtyBranches", SpecialtyCatalog.getInstance().findAll());
         request.setAttribute("specialtyNames", ApiJson.write(SpecialtyCatalog.getInstance().findAll().stream()
             .flatMap(branch -> branch.getSpecialties().stream())
             .sorted()

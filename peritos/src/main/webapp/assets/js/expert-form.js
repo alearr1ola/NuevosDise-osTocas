@@ -87,3 +87,194 @@
   expiry.addEventListener('input', showState);
   showState();
 })();
+
+window.expertSuggest = (function () {
+  function plain(text) {
+    return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  function highlight(item, text, query) {
+    const folded = Array.from(text).map(plain).join('');
+    const at = query ? folded.indexOf(plain(query)) : -1;
+    if (at < 0) {
+      item.textContent = text;
+      return;
+    }
+    const mark = document.createElement('mark');
+    mark.textContent = text.slice(at, at + query.length);
+    item.append(text.slice(0, at), mark, text.slice(at + query.length));
+  }
+
+  function attach(input, list, provider, emptyText) {
+    let options = [];
+    let active = -1;
+
+    function close() {
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      active = -1;
+    }
+
+    function choose(value) {
+      input.value = value;
+      close();
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function mark() {
+      Array.from(list.children).forEach(function (item, index) {
+        item.classList.toggle('is-active', index === active);
+        item.setAttribute('aria-selected', index === active ? 'true' : 'false');
+      });
+      if (active >= 0 && list.children[active]) {
+        list.children[active].scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function render() {
+      const found = provider(input.value);
+      options = found.values;
+      list.replaceChildren();
+      active = -1;
+      if (!found.show) {
+        close();
+        return;
+      }
+      if (!options.length) {
+        if (!emptyText) {
+          close();
+          return;
+        }
+        const item = document.createElement('li');
+        item.className = 'suggest-empty';
+        item.textContent = emptyText;
+        list.append(item);
+      }
+      options.forEach(function (value, index) {
+        const item = document.createElement('li');
+        item.className = 'suggest-option';
+        item.setAttribute('role', 'option');
+        item.id = list.id + '-' + index;
+        highlight(item, value, found.highlight);
+        item.addEventListener('mousedown', function (event) {
+          event.preventDefault();
+          choose(value);
+        });
+        list.append(item);
+      });
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    input.addEventListener('input', render);
+    input.addEventListener('focus', render);
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', function (event) {
+      if (list.hidden || !options.length) {
+        return;
+      }
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        active = (active + 1) % options.length;
+        mark();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        active = (active - 1 + options.length) % options.length;
+        mark();
+      } else if ((event.key === 'Enter' || event.key === 'Tab') && active >= 0) {
+        event.preventDefault();
+        choose(options[active]);
+      } else if (event.key === 'Escape') {
+        close();
+      }
+    });
+  }
+
+  return { attach: attach, plain: plain };
+})();
+
+(function () {
+  const input = document.getElementById('specialty');
+  const list = document.getElementById('specialtyOptions');
+  if (!input || !list) {
+    return;
+  }
+  const names = JSON.parse(input.dataset.options || '[]');
+  const plain = window.expertSuggest.plain;
+  const folded = names.map(function (name) {
+    return { name: name, text: plain(name), words: plain(name).split(/[\s,-]+/) };
+  });
+  const limit = 8;
+
+  function inOrder(text, query) {
+    for (let start = text.indexOf(query[0]); start >= 0; start = text.indexOf(query[0], start + 1)) {
+      let at = start;
+      let found = true;
+      for (const letter of query) {
+        at = text.indexOf(letter, at);
+        if (at < 0 || at - start > query.length * 2) {
+          found = false;
+          break;
+        }
+        at++;
+      }
+      if (found) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function score(entry, query, terms) {
+    if (entry.text === query) {
+      return 100;
+    }
+    if (entry.text.startsWith(query)) {
+      return 80;
+    }
+    if (entry.words.some(function (word) { return word.startsWith(query); })) {
+      return 60;
+    }
+    if (entry.text.includes(query)) {
+      return 40;
+    }
+    if (terms.length > 1 && terms.every(function (term) {
+      return entry.words.some(function (word) { return word.startsWith(term); });
+    })) {
+      return 30;
+    }
+    if (query.length >= 3 && inOrder(entry.text, query.replace(/\s+/g, ''))) {
+      return 10;
+    }
+    return 0;
+  }
+
+  window.expertSuggest.attach(input, list, function (value) {
+    const query = plain(value.trim());
+    if (!query) {
+      return { show: false, values: [] };
+    }
+    const terms = query.split(/\s+/);
+    const scored = folded
+      .map(function (entry) { return { entry: entry, score: score(entry, query, terms) }; })
+      .filter(function (result) { return result.score > 0; });
+    const clear = scored.some(function (result) { return result.score >= 30; });
+    const values = scored
+      .filter(function (result) { return !clear || result.score >= 30; })
+      .sort(function (a, b) {
+        return b.score - a.score || a.entry.name.length - b.entry.name.length || a.entry.name.localeCompare(b.entry.name);
+      })
+      .slice(0, limit)
+      .map(function (result) { return result.entry.name; });
+    const exact = values.length === 1 && plain(values[0]) === query;
+    return { show: !exact, values: values, highlight: value.trim() };
+  }, input.dataset.empty);
+
+  input.addEventListener('blur', function () {
+    const typed = plain(input.value.trim());
+    const match = folded.find(function (entry) { return entry.text === typed; });
+    if (match) {
+      input.value = match.name;
+    }
+  });
+})();

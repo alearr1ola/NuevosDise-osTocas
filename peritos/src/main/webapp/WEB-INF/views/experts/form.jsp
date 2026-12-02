@@ -69,17 +69,14 @@
         </div>
         <div class="col-lg-4">
           <label for="specialty" class="form-label ${not empty errors.specialty ? 'is-invalid' : ''}">Especialidad *</label>
-          <select id="specialty" name="specialty" class="form-select ${not empty errors.specialty ? 'is-invalid' : ''}">
-            <option value="" ${empty form.specialty ? 'selected' : ''}>Ej. Contabilidad</option>
-            <c:forEach var="branch" items="${specialtyBranches}">
-              <optgroup label="<c:out value='${branch.name}' />">
-                <c:forEach var="specialty" items="${branch.specialties}">
-                  <option value="<c:out value='${specialty}' />" ${specialty == form.specialty ? 'selected' : ''}><c:out value="${specialty}" /></option>
-                </c:forEach>
-              </optgroup>
-            </c:forEach>
-          </select>
-          <div class="invalid-feedback"><c:out value="${errors.specialty}" /></div>
+          <div class="suggest">
+            <input id="specialty" name="specialty" class="form-control ${not empty errors.specialty ? 'is-invalid' : ''}"
+                   value="<c:out value='${form.specialty}' />" placeholder="Ej. Contabilidad" autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-controls="specialtyOptions" aria-autocomplete="list"
+                   data-options="<c:out value='${specialtyNames}' />" data-empty="No hay especialidades parecidas.">
+            <ul id="specialtyOptions" class="suggest-list" role="listbox" hidden></ul>
+          </div>
+          <div class="invalid-feedback ${not empty errors.specialty ? 'd-block' : ''}"><c:out value="${errors.specialty}" /></div>
         </div>
       </div>
 
