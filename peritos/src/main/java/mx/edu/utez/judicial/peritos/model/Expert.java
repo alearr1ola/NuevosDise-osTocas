@@ -91,6 +91,17 @@ public class Expert {
         return certificationExpiry;
     }
 
+    public CertificationStatus getCurrentCertificationStatus() {
+        return certificationStatusOn(LocalDate.now());
+    }
+
+    public CertificationStatus certificationStatusOn(LocalDate day) {
+        if (certificationExpiry == null) {
+            return null;
+        }
+        return certificationExpiry.isBefore(day) ? CertificationStatus.EXPIRED : CertificationStatus.VALID;
+    }
+
     public boolean isActive() {
         return active;
     }

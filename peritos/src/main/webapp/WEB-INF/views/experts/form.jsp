@@ -6,6 +6,7 @@
 <c:set var="crumbParentUrl" value="/experts" />
 <c:set var="activeNav" value="experts" />
 <c:set var="pageScript" value="expert-form.js" />
+<c:set var="pageStyle" value="expert-form.css" />
 <%@ include file="/WEB-INF/views/layout/head.jspf" %>
 <%@ include file="/WEB-INF/views/layout/app-start.jspf" %>
 
@@ -30,7 +31,9 @@
 </header>
 
 <form id="expertForm" method="post" enctype="multipart/form-data" novalidate
-      action="${ctx}${editing ? '/experts/edit?id='.concat(expertId) : '/experts/new'}">
+      action="${ctx}${editing ? '/experts/edit?id='.concat(expertId) : '/experts/new'}"
+      data-leave-title="¿Salir sin guardar?" data-leave-text="Los datos que escribió en el formulario se perderán."
+      data-leave-cancel="Seguir editando" data-leave-accept="Salir sin guardar">
   <section class="section-card">
     <div class="section-card-body">
       <h2 class="section-card-title">Datos generales</h2>
@@ -38,53 +41,67 @@
         <div class="col-lg-4">
           <label for="firstName" class="form-label ${not empty errors.firstName ? 'is-invalid' : ''}">Nombre(s) *</label>
           <input id="firstName" name="firstName" class="form-control ${not empty errors.firstName ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.firstName}' />" placeholder="Ej. Ana" maxlength="80">
+                 value="<c:out value='${form.firstName}' />" placeholder="Ej. Ana" maxlength="50"
+                 data-only="letters" data-message="Use solo letras.">
           <div class="invalid-feedback"><c:out value="${errors.firstName}" /></div>
         </div>
         <div class="col-lg-4">
           <label for="lastName" class="form-label ${not empty errors.lastName ? 'is-invalid' : ''}">Apellidos *</label>
           <input id="lastName" name="lastName" class="form-control ${not empty errors.lastName ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.lastName}' />" placeholder="Ej. López Ruiz" maxlength="80">
+                 value="<c:out value='${form.lastName}' />" placeholder="Ej. López Ruiz" maxlength="50"
+                 data-only="letters" data-message="Use solo letras.">
           <div class="invalid-feedback"><c:out value="${errors.lastName}" /></div>
         </div>
         <div class="col-lg-4">
           <label for="email" class="form-label ${not empty errors.email ? 'is-invalid' : ''}">Correo electrónico *</label>
-          <input id="email" name="email" type="email" class="form-control ${not empty errors.email ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.email}' />" placeholder="correo@ejemplo.com" maxlength="150">
-          <div class="invalid-feedback"><c:out value="${errors.email}" /></div>
+          <div class="suggest">
+            <input id="email" name="email" type="email" class="form-control ${not empty errors.email ? 'is-invalid' : ''}"
+                   value="<c:out value='${form.email}' />" placeholder="correo@ejemplo.com" maxlength="50" autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-controls="emailOptions" aria-autocomplete="list"
+                   data-domains="gmail.com,outlook.com,hotmail.com,yahoo.com,yahoo.com.mx,icloud.com,live.com,live.com.mx,outlook.es,hotmail.es,prodigy.net.mx,utez.edu.mx">
+            <ul id="emailOptions" class="suggest-list" role="listbox" hidden></ul>
+          </div>
+          <div class="invalid-feedback ${not empty errors.email ? 'd-block' : ''}"><c:out value="${errors.email}" /></div>
         </div>
         <div class="col-lg-4">
           <label for="phone" class="form-label ${not empty errors.phone ? 'is-invalid' : ''}">Teléfono</label>
-          <input id="phone" name="phone" type="tel" class="form-control ${not empty errors.phone ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.phone}' />" placeholder="777 000 0000" maxlength="20">
-          <div class="invalid-feedback"><c:out value="${errors.phone}" /></div>
+          <div class="input-group phone-group ${not empty errors.phone ? 'has-validation' : ''}">
+            <select id="phoneCountry" name="phoneCountry" class="form-select phone-country" aria-label="Lada del país">
+              <c:forEach var="country" items="${phoneCountries}">
+                <option value="${country.dialCode}" title="<c:out value='${country.label}' />"
+                        ${country.dialCode == form.phoneCountry ? 'selected' : ''}><c:out value="${country.dialCode.concat(' ').concat(country.label)}" /></option>
+              </c:forEach>
+            </select>
+            <input id="phone" name="phone" type="tel" class="form-control ${not empty errors.phone ? 'is-invalid' : ''}"
+                   value="<c:out value='${form.phone}' />" placeholder="777-000-0000" maxlength="12" inputmode="numeric"
+                   data-only="phone" data-message="Use solo números.">
+          </div>
+          <div class="invalid-feedback ${not empty errors.phone ? 'd-block' : ''}"><c:out value="${errors.phone}" /></div>
         </div>
         <div class="col-lg-4">
           <label for="professionalLicense" class="form-label ${not empty errors.professionalLicense ? 'is-invalid' : ''}">Cédula profesional *</label>
           <input id="professionalLicense" name="professionalLicense"
                  class="form-control ${not empty errors.professionalLicense ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.professionalLicense}' />" placeholder="Número de cédula" maxlength="20">
+                 value="<c:out value='${form.professionalLicense}' />" placeholder="Número de cédula" maxlength="10" inputmode="numeric"
+                 data-only="digits" data-message="Use solo números.">
           <div class="invalid-feedback"><c:out value="${errors.professionalLicense}" /></div>
         </div>
         <div class="col-lg-4">
           <label for="specialty" class="form-label ${not empty errors.specialty ? 'is-invalid' : ''}">Especialidad *</label>
-          <select id="specialty" name="specialty" class="form-select ${not empty errors.specialty ? 'is-invalid' : ''}">
-            <option value="" ${empty form.specialty ? 'selected' : ''}>Ej. Contabilidad</option>
-            <c:forEach var="branch" items="${specialtyBranches}">
-              <optgroup label="<c:out value='${branch.name}' />">
-                <c:forEach var="specialty" items="${branch.specialties}">
-                  <option value="<c:out value='${specialty}' />" ${specialty == form.specialty ? 'selected' : ''}><c:out value="${specialty}" /></option>
-                </c:forEach>
-              </optgroup>
-            </c:forEach>
-          </select>
-          <div class="invalid-feedback"><c:out value="${errors.specialty}" /></div>
+          <div class="suggest">
+            <input id="specialty" name="specialty" class="form-select ${not empty errors.specialty ? 'is-invalid' : ''}"
+                   value="<c:out value='${form.specialty}' />" placeholder="Ej. Contabilidad" autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-controls="specialtyOptions" aria-autocomplete="list"
+                   data-options="<c:out value='${specialtyNames}' />" data-empty="No hay especialidades parecidas.">
+            <ul id="specialtyOptions" class="suggest-list" role="listbox" hidden></ul>
+          </div>
+          <div class="invalid-feedback ${not empty errors.specialty ? 'd-block' : ''}"><c:out value="${errors.specialty}" /></div>
         </div>
       </div>
 
       <h2 class="section-card-title mt-4">Materias y certificación</h2>
       <div class="row g-3">
-        <div class="col-lg-4">
+        <div class="col-lg-6">
           <span id="subjectsLabel" class="form-label d-block ${not empty errors.subjects ? 'is-invalid' : ''}">Materias que atiende *</span>
           <div class="dropdown subject-picker">
             <button id="subjectsButton" type="button" aria-labelledby="subjectsLabel"
@@ -109,22 +126,14 @@
           </div>
           <div class="invalid-feedback ${not empty errors.subjects ? 'd-block' : ''}"><c:out value="${errors.subjects}" /></div>
         </div>
-        <div class="col-lg-4">
-          <label for="certificationStatus" class="form-label ${not empty errors.certificationStatus ? 'is-invalid' : ''}">Certificación</label>
-          <select id="certificationStatus" name="certificationStatus"
-                  class="form-select ${not empty errors.certificationStatus ? 'is-invalid' : ''}">
-            <c:forEach var="status" items="${certificationOptions}">
-              <option value="${status.code}" ${status.code == form.certificationStatus ? 'selected' : ''}><c:out value="${status.label}" /></option>
-            </c:forEach>
-          </select>
-          <div class="invalid-feedback"><c:out value="${errors.certificationStatus}" /></div>
-        </div>
-        <div class="col-lg-4">
+        <div class="col-lg-6">
           <label for="certificationExpiry" class="form-label ${not empty errors.certificationExpiry ? 'is-invalid' : ''}">Vigencia de certificación</label>
           <input id="certificationExpiry" name="certificationExpiry" type="date"
                  class="form-control ${not empty errors.certificationExpiry ? 'is-invalid' : ''}"
-                 value="<c:out value='${form.certificationExpiry}' />">
+                 value="<c:out value='${form.certificationExpiry}' />" aria-describedby="expiryState">
           <div class="invalid-feedback"><c:out value="${errors.certificationExpiry}" /></div>
+          <p id="expiryState" class="expiry-state" aria-live="polite" hidden
+             data-valid="Vigente hasta el {date}." data-expired="Vencida desde el {date}."></p>
         </div>
       </div>
     </div>

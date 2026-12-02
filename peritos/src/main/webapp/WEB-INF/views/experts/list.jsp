@@ -13,17 +13,11 @@
   </div>
 </header>
 
-<c:if test="${not empty expertUpdated}">
-  <div class="alert alert-mor-success" role="status">
-    Los datos de <c:out value="${expertUpdated}" /> se guardaron correctamente.
-  </div>
-</c:if>
-
 <section class="summary-cards" aria-label="Resumen">
   <div class="summary-card"><strong><c:out value="${summary.total}" /></strong><span>Peritos registrados</span></div>
   <div class="summary-card"><strong><c:out value="${summary.active}" /></strong><span>Activos</span></div>
   <div class="summary-card"><strong><c:out value="${summary.inactive}" /></strong><span>Inactivos</span></div>
-  <div class="summary-card"><strong><c:out value="${summary.certificationInReview}" /></strong><span>Certificación en revisión</span></div>
+  <div class="summary-card"><strong><c:out value="${summary.certificationExpiring}" /></strong><span>Certificación por vencer</span></div>
   <div class="summary-card"><strong>&mdash;</strong><span>Casos activos</span></div>
 </section>
 
@@ -97,8 +91,8 @@
                 <td><c:out value="${expert.subjectsText}" /></td>
                 <td>
                   <c:choose>
-                    <c:when test="${empty expert.certificationStatus}">&mdash;</c:when>
-                    <c:otherwise><c:out value="${expert.certificationStatus.label}" /></c:otherwise>
+                    <c:when test="${empty expert.currentCertificationStatus}">&mdash;</c:when>
+                    <c:otherwise><c:out value="${expert.currentCertificationStatus.label}" /></c:otherwise>
                   </c:choose>
                 </td>
                 <td>&mdash;</td>
@@ -111,7 +105,7 @@
                 <td>
                   <div class="list-actions">
                     <a class="list-action" href="${ctx}/experts/edit?id=${expert.id}"><i class="bi bi-pencil"></i> Editar</a>
-                    <button type="button" class="list-action" data-bs-toggle="modal" data-bs-target="#statusModal"
+                    <button type="button" class="list-action ${expert.active ? 'is-danger' : 'is-success'}" data-bs-toggle="modal" data-bs-target="#statusModal"
                             data-expert-id="${expert.id}" data-expert-name="<c:out value='${expert.fullName}' />"
                             data-expert-active="${expert.active}">
                       <i class="bi bi-power"></i> <c:out value="${expert.active ? 'Desactivar' : 'Activar'}" />
@@ -193,7 +187,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button type="submit" class="btn btn-primary" data-text-deactivate="Desactivar perito" data-text-activate="Activar perito">
+        <button type="submit" class="btn ${statusError.active ? 'btn-primary' : 'btn-danger-mor'}" data-text-deactivate="Desactivar perito" data-text-activate="Activar perito">
           <c:out value="${statusError.active ? 'Activar perito' : 'Desactivar perito'}" />
         </button>
       </div>

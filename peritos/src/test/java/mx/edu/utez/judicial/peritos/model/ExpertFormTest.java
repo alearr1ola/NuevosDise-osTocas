@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 
 class ExpertFormTest {
 
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 2);
+
     @Test
     void anEmptyFormMissesTheSixRequiredFields() {
         Map<String, String> errors = new ExpertForm().validate();
@@ -30,11 +32,79 @@ class ExpertFormTest {
         ExpertForm form = validForm();
         form.setFirstName("  Ana   Maria ");
         form.setEmail(" ANA@Peritos.MX ");
+        form.setPhone("777-123 4567");
         form.setSubjects(List.of("civ", " fam ", "CIV", ""));
 
         assertEquals("Ana Maria", form.getFirstName());
         assertEquals("ana@peritos.mx", form.getEmail());
+        assertEquals("7771234567", form.getPhone());
         assertEquals(List.of("CIV", "FAM"), form.getSubjects());
+    }
+
+    @Test
+    void namesAcceptOnlyLetters() {
+        ExpertForm form = validForm();
+        form.setFirstName("Ana2");
+        form.setLastName("L\u00f3pez Nu\u00f1ez");
+
+        assertEquals(Map.of("firstName", ExpertForm.ONLY_LETTERS), form.validate());
+    }
+
+    @Test
+    void phoneAndLicenseAcceptOnlyDigits() {
+        ExpertForm form = validForm();
+        form.setPhone("777abc4567");
+        form.setProfessionalLicense("12A45");
+
+        assertEquals(Map.of("phone", ExpertForm.ONLY_DIGITS, "professionalLicense", ExpertForm.ONLY_DIGITS),
+            form.validate());
+    }
+
+    @Test
+    void thePhoneHasAtMostTenDigits() {
+        ExpertForm form = validForm();
+        form.setPhone("77712345");
+        assertTrue(form.validate().isEmpty());
+
+        form.setPhone("77712345678");
+        assertEquals(Map.of("phone", ExpertForm.PHONE_LENGTH), form.validate());
+    }
+
+    @Test
+    void thePhoneKeepsItsCountryCode() {
+        ExpertForm form = validForm();
+        form.setPhoneCountry("+1");
+
+        Expert expert = form.toExpert(1L, true, TODAY);
+        assertEquals("+1 7771234567", expert.getPhone());
+        ExpertForm again = ExpertForm.of(expert);
+        assertEquals("+1", again.getPhoneCountry());
+        assertEquals("7771234567", again.getPhone());
+    }
+
+    @Test
+    void rejectsAnUnknownCountryCode() {
+        ExpertForm form = validForm();
+        form.setPhoneCountry("+999");
+
+        assertEquals(Map.of("phone", ExpertForm.INVALID_OPTION), form.validate());
+    }
+
+    @Test
+    void namesAndEmailHaveAtMostFiftyCharacters() {
+        ExpertForm form = validForm();
+        form.setFirstName("a".repeat(51));
+        form.setEmail("a".repeat(40) + "@peritos.mx");
+
+        assertEquals(List.of("firstName", "email"), List.copyOf(form.validate().keySet()));
+    }
+
+    @Test
+    void theLicenseHasAtMostTenDigits() {
+        ExpertForm form = validForm();
+        form.setProfessionalLicense("12345678901");
+
+        assertEquals(List.of("professionalLicense"), List.copyOf(form.validate().keySet()));
     }
 
     @Test
@@ -46,33 +116,30 @@ class ExpertFormTest {
     }
 
     @Test
-    void rejectsUnknownOptionsAndDates() {
+    void rejectsUnknownSubjectsAndDates() {
         ExpertForm form = validForm();
         form.setSubjects(List.of("CIV", "LAB"));
-        form.setCertificationStatus("PENDING");
         form.setCertificationExpiry("31/02/2027");
 
         assertEquals(Map.of("subjects", ExpertForm.INVALID_OPTION,
-            "certificationStatus", ExpertForm.INVALID_OPTION,
             "certificationExpiry", ExpertForm.INVALID_DATE), form.validate());
     }
 
     @Test
-    void rejectsValuesLongerThanTheColumns() {
-        ExpertForm form = validForm();
-        form.setProfessionalLicense("1".repeat(ExpertForm.MAX_LICENSE_LENGTH + 1));
-
-        assertEquals(1, form.validate().size());
-        assertEquals(0, ExpertForm.missingCount(form.validate()));
+    void theCertificationStateComesFromItsDate() {
+        assertEquals(CertificationStatus.VALID, ExpertForm.statusOf(TODAY, TODAY));
+        assertEquals(CertificationStatus.VALID, ExpertForm.statusOf(TODAY.plusDays(1), TODAY));
+        assertEquals(CertificationStatus.EXPIRED, ExpertForm.statusOf(TODAY.minusDays(1), TODAY));
+        assertNull(ExpertForm.statusOf(null, TODAY));
     }
 
     @Test
     void buildsTheExpertWithOptionalFieldsEmpty() {
         ExpertForm form = validForm();
-        form.setCertificationStatus("");
+        form.setPhone("");
         form.setCertificationExpiry("");
 
-        Expert expert = form.toExpert(null, true);
+        Expert expert = form.toExpert(null, true, TODAY);
         assertNull(expert.getPhone());
         assertNull(expert.getCertificationStatus());
         assertNull(expert.getCertificationExpiry());
@@ -81,10 +148,10 @@ class ExpertFormTest {
 
     @Test
     void startsWithTheValuesOfAnExpert() {
-        Expert expert = validForm().toExpert(7L, true);
+        Expert expert = validForm().toExpert(7L, true, TODAY);
 
         ExpertForm form = ExpertForm.of(expert);
-        assertEquals("VALID", form.getCertificationStatus());
+        assertEquals(CertificationStatus.VALID, expert.getCertificationStatus());
         assertEquals("2027-01-31", form.getCertificationExpiry());
         assertEquals(List.of("CIV", "FAM"), form.getSubjects());
     }
@@ -94,10 +161,10 @@ class ExpertFormTest {
         form.setFirstName("Ana");
         form.setLastName("Lopez Ruiz");
         form.setEmail("ana@peritos.mx");
+        form.setPhone("7771234567");
         form.setProfessionalLicense("1234567");
         form.setSpecialty("Contabilidad");
         form.setSubjects(List.of("CIV", "FAM"));
-        form.setCertificationStatus("VALID");
         form.setCertificationExpiry(LocalDate.of(2027, 1, 31).toString());
         return form;
     }

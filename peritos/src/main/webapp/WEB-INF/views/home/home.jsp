@@ -16,7 +16,7 @@
   <div class="summary-card"><strong>&mdash;</strong><span>Solicitudes sin asignar</span></div>
   <div class="summary-card"><strong>&mdash;</strong><span>En proceso</span></div>
   <div class="summary-card"><strong><c:out value="${summary.active}" /></strong><span>Peritos activos</span></div>
-  <div class="summary-card"><strong><c:out value="${summary.certificationInReview}" /></strong><span>Certificación en revisión</span></div>
+  <div class="summary-card"><strong><c:out value="${summary.certificationExpiring}" /></strong><span>Certificación por vencer</span></div>
 </section>
 
 <section class="home-card">
