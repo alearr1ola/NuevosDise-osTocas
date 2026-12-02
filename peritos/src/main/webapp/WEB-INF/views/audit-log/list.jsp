@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="pageTitle" value="Bitácora" />
 <c:set var="activeNav" value="log" />
+<c:set var="pageScript" value="audit-log.js" />
 <%@ include file="/WEB-INF/views/layout/head.jspf" %>
 <%@ include file="/WEB-INF/views/layout/app-start.jspf" %>
 
@@ -27,25 +28,24 @@
       <input type="search" class="form-control" name="q" value="<c:out value='${query}' />"
              placeholder="Buscar por folio o usuario&hellip;" aria-label="Buscar por folio o usuario">
     </div>
-    <select class="form-select list-select" name="actor" aria-label="Usuario">
+    <select class="form-select list-select" name="actor" data-auto-submit aria-label="Usuario">
       <option value="">Usuario: Todos</option>
       <c:forEach var="actor" items="${actors}">
         <option value="<c:out value='${actor}' />" ${selectedActor == actor ? 'selected' : ''}>Usuario: <c:out value="${actor}" /></option>
       </c:forEach>
     </select>
-    <select class="form-select list-select" name="action" aria-label="Acción">
+    <select class="form-select list-select" name="action" data-auto-submit aria-label="Acción">
       <option value="">Acción: Todas</option>
       <c:forEach var="action" items="${actionOptions}">
         <option value="${action.code}" ${selectedAction == action.code ? 'selected' : ''}>Acción: <c:out value="${action.label}" /></option>
       </c:forEach>
     </select>
-    <select class="form-select list-select" name="period" aria-label="Fechas">
+    <select class="form-select list-select" name="period" data-auto-submit aria-label="Fechas">
       <option value="">Fechas: Todas</option>
       <option value="today" ${selectedPeriod == 'today' ? 'selected' : ''}>Fechas: Hoy</option>
       <option value="week" ${selectedPeriod == 'week' ? 'selected' : ''}>Fechas: Esta semana</option>
     </select>
     <a class="link-dark text-nowrap" href="${ctx}/audit-log">Limpiar filtros</a>
-    <button type="submit" class="btn btn-primary ms-auto text-nowrap"><i class="bi bi-funnel me-1"></i> Aplicar filtros</button>
   </form>
 
   <div class="list-band">

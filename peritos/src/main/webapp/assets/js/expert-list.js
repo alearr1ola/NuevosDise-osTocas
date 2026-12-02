@@ -29,6 +29,9 @@
       statusModal.querySelectorAll('[data-text-deactivate]').forEach(function (element) {
         element.textContent = deactivate ? element.dataset.textDeactivate : element.dataset.textActivate;
       });
+      const submit = statusModal.querySelector('button[type="submit"]');
+      submit.classList.toggle('btn-danger-mor', deactivate);
+      submit.classList.toggle('btn-primary', !deactivate);
       const reason = statusModal.querySelector('textarea');
       reason.value = '';
       reason.classList.remove('is-invalid');

@@ -15,6 +15,7 @@ import mx.edu.utez.judicial.peritos.service.ExpertService;
 public class ExpertStatusServlet extends HttpServlet {
 
     public static final String FLASH_STATUS_ERROR = "statusError";
+    public static final String FLASH_SUCCESS = "flashSuccess";
 
     private final ExpertService expertService = new ExpertService();
 
@@ -41,6 +42,10 @@ public class ExpertStatusServlet extends HttpServlet {
                 failure.put("reason", reason == null ? "" : reason);
                 failure.put("message", errors.get("reason"));
                 request.getSession().setAttribute(FLASH_STATUS_ERROR, failure);
+            } else {
+                String name = expertService.get(id).getFullName();
+                request.getSession().setAttribute(FLASH_SUCCESS,
+                    (active ? "Se activó a " : "Se desactivó a ") + name + ".");
             }
         } catch (NotFoundException e) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());

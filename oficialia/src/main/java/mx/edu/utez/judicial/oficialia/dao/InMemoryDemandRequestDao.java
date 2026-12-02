@@ -60,7 +60,7 @@ public class InMemoryDemandRequestDao implements DemandRequestDao {
 
     /** Synchronized, so two clerks of the same court never get the same number. */
     @Override
-    public synchronized String admit(DemandRequest request, User clerk, LocalDateTime ruledAt) {
+    public synchronized String admit(DemandRequest request, User clerk, LocalDateTime ruledAt, String observations) {
         String number = nextCaseFileNumber(request.getCourtCode(), ruledAt.getYear());
         stored(request).recordAdmissible(number, null, clerk.getFullName(), ruledAt);
         return number;
@@ -75,8 +75,22 @@ public class InMemoryDemandRequestDao implements DemandRequestDao {
     }
 
     @Override
-    public synchronized void reject(DemandRequest request, String reason, User clerk, LocalDateTime ruledAt) {
+    public synchronized void reject(DemandRequest request, String reason, User clerk, LocalDateTime ruledAt,
+                                    String observations) {
         stored(request).recordInadmissible(reason, clerk.getFullName(), ruledAt);
+    }
+
+    @Override
+    public synchronized void correct(DemandRequest corrected, DuplicityWarning warning, User clerk,
+                                     LocalDateTime at) {
+        DemandRequest current = stored(corrected);
+        if (!current.isPending()) {
+            throw new IllegalStateException("Request " + corrected.getFolio() + " was already ruled");
+        }
+        requestsByFolio.put(corrected.getFolio(), new DemandRequest(current.getFolio(), current.getReceivedDate(),
+            current.getCourtName(), current.getCourtCode(), corrected.getMatter(), corrected.getPlaintiff(),
+            corrected.getDefendant(), corrected.getLegalRepresentative(), current.getCapturedBy(),
+            current.getAnnexes(), warning == null ? current.getDuplicityWarning() : warning));
     }
 
     private DemandRequest stored(DemandRequest request) {
