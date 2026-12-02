@@ -50,6 +50,9 @@
                          value="<c:out value='${chamber.code}' />" required ${loop.first ? 'checked' : ''}>
                   <label class="form-check-label" for="chamber${loop.index}">
                     <c:out value="${chamber.name}" /> <span class="text-muted">· <c:out value="${chamber.seat}" /></span>
+                    <c:if test="${chamber.forewarned}">
+                      <span class="badge text-bg-secondary ms-1" title="Ya conoció este expediente en segunda instancia">Sala prevenida</span>
+                    </c:if>
                   </label>
                 </div>
               </c:forEach>
