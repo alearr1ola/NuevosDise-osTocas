@@ -19,6 +19,7 @@ import mx.edu.utez.judicial.common.api.ApiJson;
 import mx.edu.utez.judicial.peritos.dao.SpecialtyCatalog;
 import mx.edu.utez.judicial.peritos.exception.NotFoundException;
 import mx.edu.utez.judicial.peritos.model.ExpertForm;
+import mx.edu.utez.judicial.peritos.model.PhoneCountry;
 import mx.edu.utez.judicial.peritos.model.Subject;
 import mx.edu.utez.judicial.peritos.service.ExpertDocumentService;
 import mx.edu.utez.judicial.peritos.service.ExpertService;
@@ -64,6 +65,7 @@ public class ExpertFormServlet extends HttpServlet {
         form.setFirstName(request.getParameter("firstName"));
         form.setLastName(request.getParameter("lastName"));
         form.setEmail(request.getParameter("email"));
+        form.setPhoneCountry(request.getParameter("phoneCountry"));
         form.setPhone(request.getParameter("phone"));
         form.setProfessionalLicense(request.getParameter("professionalLicense"));
         form.setSpecialty(request.getParameter("specialty"));
@@ -146,6 +148,7 @@ public class ExpertFormServlet extends HttpServlet {
         request.setAttribute("errors", errors);
         request.setAttribute("missingCount", ExpertForm.missingCount(errors));
         request.setAttribute("subjectOptions", Subject.values());
+        request.setAttribute("phoneCountries", PhoneCountry.values());
         request.setAttribute("specialtyNames", ApiJson.write(SpecialtyCatalog.getInstance().findAll().stream()
             .flatMap(branch -> branch.getSpecialties().stream())
             .sorted()

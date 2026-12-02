@@ -312,7 +312,7 @@ window.expertSuggest = (function () {
 
   document.querySelectorAll('[data-only]').forEach(function (input) {
     const rule = rules[input.dataset.only];
-    const feedback = input.parentElement.querySelector('.invalid-feedback');
+    const feedback = input.closest('[class*="col-"]').querySelector('.invalid-feedback');
     const original = feedback ? feedback.textContent : '';
     let timer = null;
 
@@ -320,6 +320,7 @@ window.expertSuggest = (function () {
       input.classList.add('is-invalid');
       if (feedback) {
         feedback.textContent = input.dataset.message;
+        feedback.classList.add('d-block');
       }
       clearTimeout(timer);
       timer = setTimeout(function () {
@@ -328,6 +329,7 @@ window.expertSuggest = (function () {
         }
         if (feedback) {
           feedback.textContent = original;
+          feedback.classList.toggle('d-block', original !== '');
         }
       }, 2500);
     }

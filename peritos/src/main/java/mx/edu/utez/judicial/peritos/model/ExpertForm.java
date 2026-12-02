@@ -18,12 +18,13 @@ public class ExpertForm {
     public static final String INVALID_DATE = "Escriba una fecha válida.";
     public static final String ONLY_LETTERS = "Use solo letras.";
     public static final String ONLY_DIGITS = "Use solo números.";
-    public static final String PHONE_LENGTH = "Escriba los 10 números del teléfono.";
+    public static final String PHONE_LENGTH = "Use como máximo 10 números.";
 
-    public static final int MAX_NAME_LENGTH = 80;
-    public static final int MAX_EMAIL_LENGTH = 150;
-    public static final int PHONE_DIGITS = 10;
-    public static final int MAX_LICENSE_LENGTH = 20;
+    public static final int MAX_NAME_LENGTH = 50;
+    public static final int MAX_EMAIL_LENGTH = 50;
+    public static final int MAX_PHONE_DIGITS = 10;
+    public static final int MAX_LICENSE_LENGTH = 10;
+    public static final String DEFAULT_PHONE_COUNTRY = PhoneCountry.MX.getDialCode();
     public static final int MAX_SPECIALTY_LENGTH = 150;
 
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
@@ -33,6 +34,7 @@ public class ExpertForm {
     private String firstName = "";
     private String lastName = "";
     private String email = "";
+    private String phoneCountry = DEFAULT_PHONE_COUNTRY;
     private String phone = "";
     private String professionalLicense = "";
     private String specialty = "";
@@ -44,7 +46,14 @@ public class ExpertForm {
         form.setFirstName(expert.getFirstName());
         form.setLastName(expert.getLastName());
         form.setEmail(expert.getEmail());
-        form.setPhone(expert.getPhone());
+        String stored = expert.getPhone() == null ? "" : expert.getPhone();
+        int space = stored.indexOf(' ');
+        if (stored.startsWith("+") && space > 0) {
+            form.setPhoneCountry(stored.substring(0, space));
+            form.setPhone(stored.substring(space + 1));
+        } else {
+            form.setPhone(stored);
+        }
         form.setProfessionalLicense(expert.getProfessionalLicense());
         form.setSpecialty(expert.getSpecialty());
         form.setSubjects(expert.getSubjects().stream().map(Subject::name).toList());
@@ -66,8 +75,10 @@ public class ExpertForm {
         if (!phone.isEmpty()) {
             if (!DIGITS.matcher(phone).matches()) {
                 errors.put("phone", ONLY_DIGITS);
-            } else if (phone.length() != PHONE_DIGITS) {
+            } else if (phone.length() > MAX_PHONE_DIGITS) {
                 errors.put("phone", PHONE_LENGTH);
+            } else if (!PhoneCountry.isKnown(phoneCountry)) {
+                errors.put("phone", INVALID_OPTION);
             }
         }
         required(errors, "professionalLicense", professionalLicense, MAX_LICENSE_LENGTH);
@@ -96,8 +107,9 @@ public class ExpertForm {
 
     public Expert toExpert(Long id, boolean active, LocalDate today) {
         LocalDate expiry = certificationExpiry.isEmpty() ? null : parseDate(certificationExpiry);
-        return new Expert(id, firstName, lastName, email, phone.isEmpty() ? null : phone, professionalLicense,
-            specialty, subjects.stream().map(Subject::valueOf).toList(), statusOf(expiry, today), expiry, active);
+        String fullPhone = phone.isEmpty() ? null : phoneCountry + " " + phone;
+        return new Expert(id, firstName, lastName, email, fullPhone, professionalLicense, specialty,
+            subjects.stream().map(Subject::valueOf).toList(), statusOf(expiry, today), expiry, active);
     }
 
     public static CertificationStatus statusOf(LocalDate expiry, LocalDate today) {
@@ -129,6 +141,15 @@ public class ExpertForm {
 
     public void setEmail(String email) {
         this.email = clean(email).toLowerCase(Locale.ROOT);
+    }
+
+    public String getPhoneCountry() {
+        return phoneCountry;
+    }
+
+    public void setPhoneCountry(String phoneCountry) {
+        String value = clean(phoneCountry);
+        this.phoneCountry = value.isEmpty() ? DEFAULT_PHONE_COUNTRY : value;
     }
 
     public String getPhone() {

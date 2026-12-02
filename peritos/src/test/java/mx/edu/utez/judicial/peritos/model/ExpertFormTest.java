@@ -61,11 +61,50 @@ class ExpertFormTest {
     }
 
     @Test
-    void thePhoneHasTenDigits() {
+    void thePhoneHasAtMostTenDigits() {
         ExpertForm form = validForm();
         form.setPhone("77712345");
+        assertTrue(form.validate().isEmpty());
 
+        form.setPhone("77712345678");
         assertEquals(Map.of("phone", ExpertForm.PHONE_LENGTH), form.validate());
+    }
+
+    @Test
+    void thePhoneKeepsItsCountryCode() {
+        ExpertForm form = validForm();
+        form.setPhoneCountry("+1");
+
+        Expert expert = form.toExpert(1L, true, TODAY);
+        assertEquals("+1 7771234567", expert.getPhone());
+        ExpertForm again = ExpertForm.of(expert);
+        assertEquals("+1", again.getPhoneCountry());
+        assertEquals("7771234567", again.getPhone());
+    }
+
+    @Test
+    void rejectsAnUnknownCountryCode() {
+        ExpertForm form = validForm();
+        form.setPhoneCountry("+999");
+
+        assertEquals(Map.of("phone", ExpertForm.INVALID_OPTION), form.validate());
+    }
+
+    @Test
+    void namesAndEmailHaveAtMostFiftyCharacters() {
+        ExpertForm form = validForm();
+        form.setFirstName("a".repeat(51));
+        form.setEmail("a".repeat(40) + "@peritos.mx");
+
+        assertEquals(List.of("firstName", "email"), List.copyOf(form.validate().keySet()));
+    }
+
+    @Test
+    void theLicenseHasAtMostTenDigits() {
+        ExpertForm form = validForm();
+        form.setProfessionalLicense("12345678901");
+
+        assertEquals(List.of("professionalLicense"), List.copyOf(form.validate().keySet()));
     }
 
     @Test

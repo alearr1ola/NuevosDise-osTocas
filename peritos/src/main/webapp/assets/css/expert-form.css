@@ -80,3 +80,21 @@
 #specialtyOptions {
   max-height: 300px;
 }
+
+#expertForm .phone-group {
+  flex-wrap: nowrap;
+}
+
+#expertForm .phone-group .phone-country {
+  flex: 0 0 152px;
+  max-width: 152px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  text-overflow: ellipsis;
+}
+
+#expertForm .phone-group .form-control {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left-color: rgba(111, 127, 106, 0.25);
+}
