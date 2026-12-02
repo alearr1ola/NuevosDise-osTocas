@@ -394,6 +394,7 @@ window.expertSuggest = (function () {
       text: form.dataset.leaveText,
       cancelText: form.dataset.leaveCancel,
       acceptText: form.dataset.leaveAccept,
+      danger: true,
       accept: function () {
         leaving = true;
         window.location.href = link.href;
