@@ -1,3 +1,93 @@
+.app-nav-link,
+.app-bar-notifications,
+.btn,
+.list-action,
+.page-link,
+.home-card-link,
+.upload-zone,
+.list-table tbody tr {
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.app-nav-link:not(.is-soon):not(.active):hover {
+  background: rgba(228, 238, 220, 0.85);
+  border-color: rgba(111, 127, 106, 0.35);
+  box-shadow: 0 2px 8px rgba(46, 59, 43, 0.12);
+  transform: translateX(3px);
+}
+
+.app-nav-link.active:hover {
+  box-shadow: 0 2px 8px rgba(46, 59, 43, 0.16);
+}
+
+a.app-bar-notifications:hover {
+  background: var(--mor-white);
+  box-shadow: 0 3px 10px rgba(46, 59, 43, 0.16);
+  transform: translateY(-1px);
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  box-shadow: 0 6px 16px rgba(46, 59, 43, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+  border-color: var(--mor-primary);
+  background: var(--mor-white);
+  box-shadow: 0 4px 12px rgba(46, 59, 43, 0.14);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.list-action:hover {
+  color: #566a52;
+  text-decoration: underline;
+}
+
+.pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+  border-color: var(--mor-primary);
+  background: #e4e9e0;
+  color: var(--mor-text);
+}
+
+.back-link::before {
+  transition: transform 0.15s ease;
+}
+
+.back-link:hover::before {
+  transform: translateX(-3px);
+}
+
+.home-card-link:not(.is-soon):hover {
+  color: var(--mor-primary);
+}
+
+.upload-zone:hover {
+  border-color: var(--mor-primary);
+  background: #fbfaf8;
+}
+
+.list-table tbody tr:hover > td {
+  background: rgba(228, 238, 220, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-nav-link,
+  .app-bar-notifications,
+  .btn,
+  .back-link::before {
+    transition: none;
+    transform: none !important;
+  }
+}
+
 .app-bar {
   position: relative;
   display: flex;
