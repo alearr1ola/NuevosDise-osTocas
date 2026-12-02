@@ -141,4 +141,23 @@ class RulingServiceTest {
         assertEquals("Mesa 3", ruled.getDeskName());
         assertEquals(0, service.assignPendingDesks());
     }
+
+    @Test
+    void passesTheObservationsOfTheRulingToBeKept() {
+        String[] kept = new String[1];
+        InMemoryDemandRequestDao keeping = new InMemoryDemandRequestDao(List.of(pending("S-000002/2026"))) {
+            @Override
+            public synchronized void reject(DemandRequest request, String reason, User clerk,
+                                            java.time.LocalDateTime ruledAt, String observations) {
+                kept[0] = observations;
+                super.reject(request, reason, clerk, ruledAt, observations);
+            }
+        };
+        RulingForm form = form("INADMISSIBLE", "Falta la firma del promovente.");
+        form.setObservations("Se avisó al abogado");
+
+        new RulingService(keeping, (caseFile, matter) -> "Mesa 1", NOV_6).rule("S-000002/2026", CLERK, form);
+
+        assertEquals("Se avisó al abogado", kept[0]);
+    }
 }

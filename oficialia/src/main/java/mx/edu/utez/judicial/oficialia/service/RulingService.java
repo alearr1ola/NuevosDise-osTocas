@@ -66,13 +66,13 @@ public class RulingService {
         DemandRequest request = getRulable(folio, user);
         LocalDateTime now = LocalDateTime.now(clock);
         if (form.getDecision() == RequestStatus.ADMISSIBLE) {
-            String caseFileNumber = demandRequestDao.admit(request, user, now);
+            String caseFileNumber = demandRequestDao.admit(request, user, now, form.observationsOrNull());
             String desk = askForDesk(caseFileNumber, request.getMatter());
             if (desk != null) {
                 demandRequestDao.assignHearingDesk(caseFileNumber, desk, LocalDateTime.now(clock));
             }
         } else {
-            demandRequestDao.reject(request, form.getReason(), user, now);
+            demandRequestDao.reject(request, form.getReason(), user, now, form.observationsOrNull());
         }
         return demandRequestDao.findByFolio(folio).orElseThrow();
     }
