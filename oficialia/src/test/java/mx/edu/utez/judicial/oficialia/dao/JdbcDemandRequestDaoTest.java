@@ -118,6 +118,17 @@ class JdbcDemandRequestDaoTest {
     }
 
     @Test
+    void keepsTheObservationsOfTheRulingInTheAuditLog() throws Exception {
+        dao.admit(pending("S-000127/2026"), clerk, RULED_AT, "Se recibió el original en ventanilla");
+        dao.reject(pending("S-000126/2026"), "Falta la firma del promovente.", clerk, RULED_AT, "Se avisó al abogado");
+
+        assertEquals(1, count("SELECT COUNT(*) FROM audit_log WHERE action = 'REQUEST_ADMITTED' "
+            + "AND entity_id = 'S-000127/2026' AND details LIKE '%Se recibió el original en ventanilla%'"));
+        assertEquals(1, count("SELECT COUNT(*) FROM audit_log WHERE action = 'REQUEST_REJECTED' "
+            + "AND entity_id = 'S-000126/2026' AND details LIKE '%Se avisó al abogado%'"));
+    }
+
+    @Test
     void rejectsWithTheReasonAndOpensNoCaseFile() throws Exception {
         long caseFiles = count("SELECT COUNT(*) FROM case_files");
 
