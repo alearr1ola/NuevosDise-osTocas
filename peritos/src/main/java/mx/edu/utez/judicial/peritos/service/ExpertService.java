@@ -7,6 +7,7 @@ import mx.edu.utez.judicial.peritos.dao.DuplicateExpertException;
 import mx.edu.utez.judicial.peritos.dao.ExpertDao;
 import mx.edu.utez.judicial.peritos.dao.PeritosDaos;
 import mx.edu.utez.judicial.peritos.dao.SpecialtyCatalog;
+import mx.edu.utez.judicial.peritos.exception.NotFoundException;
 import mx.edu.utez.judicial.peritos.model.Expert;
 import mx.edu.utez.judicial.peritos.model.ExpertForm;
 
@@ -74,6 +75,26 @@ public class ExpertService {
         Expert expert = form.toExpert(null, true);
         try {
             return Saving.saved(expert.withId(expertDao.insert(expert)));
+        } catch (DuplicateExpertException e) {
+            return Saving.rejected(duplicateError(e));
+        }
+    }
+
+    public Expert get(long id) {
+        return expertDao.findById(id)
+            .orElseThrow(() -> new NotFoundException("El perito que busca no existe."));
+    }
+
+    public Saving update(long id, ExpertForm form) {
+        Expert current = get(id);
+        Map<String, String> errors = validate(form, id);
+        if (!errors.isEmpty()) {
+            return Saving.rejected(errors);
+        }
+        Expert expert = form.toExpert(id, current.isActive());
+        try {
+            expertDao.update(expert);
+            return Saving.saved(expert);
         } catch (DuplicateExpertException e) {
             return Saving.rejected(duplicateError(e));
         }
