@@ -343,3 +343,41 @@ window.expertSuggest = (function () {
     });
   });
 })();
+
+(function () {
+  const form = document.getElementById('expertForm');
+  if (!form) {
+    return;
+  }
+  let dirty = false;
+  let leaving = false;
+
+  form.addEventListener('input', function () { dirty = true; });
+  form.addEventListener('change', function () { dirty = true; });
+  form.addEventListener('submit', function () { leaving = true; });
+
+  document.addEventListener('click', function (event) {
+    const link = event.target.closest('a[href]');
+    if (!dirty || !link || link.target === '_blank' || link.getAttribute('href').startsWith('#')) {
+      return;
+    }
+    event.preventDefault();
+    window.peritosConfirm({
+      title: form.dataset.leaveTitle,
+      text: form.dataset.leaveText,
+      cancelText: form.dataset.leaveCancel,
+      acceptText: form.dataset.leaveAccept,
+      accept: function () {
+        leaving = true;
+        window.location.href = link.href;
+      }
+    });
+  });
+
+  window.addEventListener('beforeunload', function (event) {
+    if (dirty && !leaving) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  });
+})();

@@ -31,7 +31,9 @@
 </header>
 
 <form id="expertForm" method="post" enctype="multipart/form-data" novalidate
-      action="${ctx}${editing ? '/experts/edit?id='.concat(expertId) : '/experts/new'}">
+      action="${ctx}${editing ? '/experts/edit?id='.concat(expertId) : '/experts/new'}"
+      data-leave-title="¿Salir sin guardar?" data-leave-text="Los datos que escribió en el formulario se perderán."
+      data-leave-cancel="Seguir editando" data-leave-accept="Salir sin guardar">
   <section class="section-card">
     <div class="section-card-body">
       <h2 class="section-card-title">Datos generales</h2>

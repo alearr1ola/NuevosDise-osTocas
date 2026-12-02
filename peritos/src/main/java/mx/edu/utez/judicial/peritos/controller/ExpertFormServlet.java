@@ -29,6 +29,7 @@ public class ExpertFormServlet extends HttpServlet {
 
     public static final String FLASH_REGISTERED = "expertRegistered";
     public static final String FLASH_UPDATED = "expertUpdated";
+    public static final String FLASH_SUCCESS = "flashSuccess";
 
     private static final String VIEW = "/WEB-INF/views/experts/form.jsp";
     private static final String LIST = "/experts";
@@ -105,8 +106,12 @@ public class ExpertFormServlet extends HttpServlet {
                 documentService.upload(saving.expert().getId(), upload.fileName(), content);
             }
         }
-        request.getSession().setAttribute(id == null ? FLASH_REGISTERED : FLASH_UPDATED,
-            saving.expert().getFullName());
+        if (id == null) {
+            request.getSession().setAttribute(FLASH_REGISTERED, saving.expert().getFullName());
+        } else {
+            request.getSession().setAttribute(FLASH_SUCCESS,
+                "Se guardaron los cambios de " + saving.expert().getFullName() + ".");
+        }
         response.sendRedirect(request.getContextPath() + LIST);
     }
 
