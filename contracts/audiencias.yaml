@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: Audiencias (SCD-2026)
+  version: 0.1.0
+  description: |
+    Lo que la Oficialía de Partes le pide al sistema de Audiencias. Propuesta de Oficialía: la tiene que
+    aprobar el equipo de Audiencias antes de pasar a 1.0.0.
+
+    - JSON en UTF-8, propiedades en camelCase.
+    - Oficialía manda su clave en `X-Api-Key`; Audiencias se la da por privado.
+    - Errores con el formato de `ApiError` del módulo `common`.
+servers:
+  - url: http://localhost:8080/audiencias
+    description: Tomcat local
+security:
+  - apiKey: []
+paths:
+  /api/v1/health:
+    get:
+      summary: Estado del sistema
+      security: []
+      responses:
+        "200":
+          description: El sistema responde
+  /api/v1/desk-assignments:
+    post:
+      summary: Asigna la mesa de un expediente nuevo (DFR 3.5)
+      description: |
+        Oficialía lo llama al calificar una solicitud como procedente. Audiencias elige una de las mesas del
+        juzgado que atienden la materia del expediente.
+
+        Es idempotente por `caseFileNumber`: si Oficialía vuelve a pedir la mesa del mismo expediente (por
+        ejemplo, porque no le llegó la respuesta), Audiencias contesta 200 con la mesa que ya le dio y no
+        asigna otra. Oficialía reintenta cada 5 minutos mientras la mesa siga pendiente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeskAssignmentRequest"
+      responses:
+        "201":
+          description: Mesa asignada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeskAssignment"
+        "200":
+          description: El expediente ya tenía mesa; es la misma
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeskAssignment"
+        "400":
+          description: Falta un campo o el número de expediente no tiene el formato AAAA/NNNNN/JJ
+            (INVALID_DATA o INVALID_CASE_FILE_NUMBER)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Falta la clave o no es válida (INVALID_CREDENTIALS)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: El juzgado no tiene ninguna mesa que atienda esa materia (NO_DESK_FOR_SUBJECT_MATTER).
+            El expediente se queda con la mesa pendiente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+  schemas:
+    DeskAssignmentRequest:
+      type: object
+      required: [caseFileNumber, courtCode, subjectMatter]
+      properties:
+        caseFileNumber:
+          type: string
+          description: Número de expediente AAAA/NNNNN/JJ; JJ es la clave del juzgado
+          example: 2026/00431/12
+        courtCode:
+          type: string
+          description: Clave del juzgado, la misma de `/api/v1/courts` de Oficialía
+          example: "12"
+        subjectMatter:
+          type: string
+          description: Nombre de la materia, como en `/api/v1/subject-matters` de Oficialía
+          example: Familiar
+    DeskAssignment:
+      type: object
+      required: [caseFileNumber, deskName]
+      properties:
+        caseFileNumber:
+          type: string
+          example: 2026/00431/12
+        deskCode:
+          type: string
+          description: Clave de la mesa en Audiencias
+          example: CUA-M2
+        deskName:
+          type: string
+          description: Nombre que Oficialía muestra en el expediente
+          example: Mesa 2
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: NO_DESK_FOR_SUBJECT_MATTER
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: string
