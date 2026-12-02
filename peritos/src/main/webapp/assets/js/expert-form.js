@@ -168,6 +168,11 @@ window.expertSuggest = (function () {
 
     input.addEventListener('input', render);
     input.addEventListener('focus', render);
+    input.addEventListener('click', function () {
+      if (list.hidden) {
+        render();
+      }
+    });
     input.addEventListener('blur', close);
     input.addEventListener('keydown', function (event) {
       if (list.hidden || !options.length) {
