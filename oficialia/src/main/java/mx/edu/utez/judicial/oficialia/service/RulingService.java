@@ -66,15 +66,37 @@ public class RulingService {
         DemandRequest request = getRulable(folio, user);
         LocalDateTime now = LocalDateTime.now(clock);
         if (form.getDecision() == RequestStatus.ADMISSIBLE) {
-            String caseFileNumber = demandRequestDao.admit(request, user, now);
+            String caseFileNumber = demandRequestDao.admit(request, user, now, form.observationsOrNull());
             String desk = askForDesk(caseFileNumber, request.getMatter());
             if (desk != null) {
                 demandRequestDao.assignHearingDesk(caseFileNumber, desk, LocalDateTime.now(clock));
             }
         } else {
-            demandRequestDao.reject(request, form.getReason(), user, now);
+            demandRequestDao.reject(request, form.getReason(), user, now, form.observationsOrNull());
         }
         return demandRequestDao.findByFolio(folio).orElseThrow();
+    }
+
+    /**
+     * Asks the hearings service again for the desk of every admissible request still waiting for one, and
+     * records each desk it gives (DFR 3.5). Stops at the first time the service does not answer.
+     *
+     * @return how many desks were assigned
+     */
+    public synchronized int assignPendingDesks() {
+        int assigned = 0;
+        for (DemandRequest request : demandRequestDao.findAll()) {
+            if (request.getStatus() != RequestStatus.ADMISSIBLE || !request.isDeskPending()) {
+                continue;
+            }
+            String desk = askForDesk(request.getCaseFileNumber(), request.getMatter());
+            if (desk == null) {
+                break;
+            }
+            demandRequestDao.assignHearingDesk(request.getCaseFileNumber(), desk, LocalDateTime.now(clock));
+            assigned++;
+        }
+        return assigned;
     }
 
     private String askForDesk(String caseFileNumber, String matter) {
