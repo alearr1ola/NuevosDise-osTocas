@@ -25,7 +25,7 @@ import mx.edu.utez.judicial.peritos.service.ExpertDocumentService;
 import mx.edu.utez.judicial.peritos.service.ExpertService;
 
 @WebServlet({"/experts/new", "/experts/edit"})
-@MultipartConfig(maxFileSize = 11L * 1024 * 1024, maxRequestSize = 60L * 1024 * 1024)
+@MultipartConfig(maxFileSize = 60L * 1024 * 1024, maxRequestSize = 60L * 1024 * 1024)
 public class ExpertFormServlet extends HttpServlet {
 
     public static final String FLASH_REGISTERED = "expertRegistered";
@@ -73,13 +73,22 @@ public class ExpertFormServlet extends HttpServlet {
         form.setSubjects(subjects == null ? List.of() : Arrays.asList(subjects));
         form.setCertificationExpiry(request.getParameter("certificationExpiry"));
 
-        List<Upload> uploads = readUploads(request);
+        List<Upload> uploads = List.of();
+        String uploadProblem = null;
+        try {
+            uploads = readUploads(request);
+        } catch (IllegalStateException e) {
+            uploadProblem = tooLargeMessage(e);
+        }
         Map<String, String> errors = new LinkedHashMap<>();
         try {
             errors.putAll(expertService.validate(form, id));
         } catch (NotFoundException e) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
             return;
+        }
+        if (uploadProblem != null) {
+            errors.put("documents", uploadProblem);
         }
         for (Upload upload : uploads) {
             String problem = documentService.problemWith(upload.fileName(), upload.data());
@@ -128,6 +137,13 @@ public class ExpertFormServlet extends HttpServlet {
             }
         }
         return uploads;
+    }
+
+    private static String tooLargeMessage(IllegalStateException e) {
+        Throwable cause = e.getCause() == null ? e : e.getCause();
+        return cause.getClass().getSimpleName().startsWith("FileSize")
+            ? ExpertDocumentService.TOO_LARGE
+            : ExpertDocumentService.REQUEST_TOO_LARGE;
     }
 
     private static Long editedId(HttpServletRequest request) {
