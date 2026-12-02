@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: Tocas (SCD-2026)
+  version: 0.1.0
+  description: |
+    Lo que la Oficialía de Partes le pide al sistema de Tocas en el pase a segunda instancia (DFR 3.7).
+    Propuesta de Oficialía: la tiene que aprobar el equipo de Tocas antes de pasar a 1.0.0.
+
+    - JSON en UTF-8, propiedades en camelCase.
+    - Oficialía manda su clave en `X-Api-Key`; Tocas se la da por privado.
+    - Errores con el formato de `ApiError` del módulo `common`.
+    - Los datos del expediente y de las partes los lee Tocas de la API de Oficialía
+      (`GET /api/v1/case-files/{year}/{sequence}/{courtCode}`); aquí solo viaja lo necesario.
+servers:
+  - url: http://localhost:8080/tocas
+    description: Tomcat local
+security:
+  - apiKey: []
+paths:
+  /api/v1/health:
+    get:
+      summary: Estado del sistema
+      security: []
+      responses:
+        "200":
+          description: El sistema responde
+  /api/v1/chambers:
+    get:
+      summary: Salas que pueden conocer un expediente en segunda instancia
+      description: |
+        Ordenadas de la más cercana a la más lejana al distrito judicial del juzgado.
+
+        Si el expediente ya tuvo segunda instancia, la lista trae solo la sala que lo conoció entonces (la sala
+        prevenida), con `forewarned: true`. Oficialía solo ofrece esa.
+      parameters:
+        - name: courtCode
+          in: query
+          required: true
+          description: Clave del juzgado, la misma de `/api/v1/courts` de Oficialía
+          schema:
+            type: string
+          example: "12"
+        - name: caseFileNumber
+          in: query
+          required: true
+          description: Número de expediente AAAA/NNNNN/JJ, para saber si tiene sala prevenida
+          schema:
+            type: string
+          example: 2026/00431/12
+      responses:
+        "200":
+          description: Salas, de la más cercana a la más lejana
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Chamber"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/InvalidCredentials"
+  /api/v1/appeals:
+    post:
+      summary: Entrega un expediente a la sala elegida y abre su toca
+      description: |
+        Oficialía manda una clave de operación en `Idempotency-Key`, la misma en cada reintento del mismo pase.
+        Si Tocas ya recibió esa clave, contesta 200 con la misma toca y no abre otra.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Única por pase a segunda instancia
+          schema:
+            type: string
+          example: second-instance:2026/00431/12
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppealRequest"
+      responses:
+        "201":
+          description: Toca abierta
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appeal"
+        "200":
+          description: Esa clave ya se había recibido; es la misma toca
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appeal"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/InvalidCredentials"
+        "422":
+          description: La sala no puede conocer el expediente, por ejemplo porque tiene otra sala prevenida
+            (CHAMBER_NOT_ALLOWED). Oficialía deja el pase registrado con la sala pendiente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+  responses:
+    BadRequest:
+      description: Falta un dato o tiene formato incorrecto (INVALID_DATA o INVALID_CASE_FILE_NUMBER)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InvalidCredentials:
+      description: Falta la clave o no es válida (INVALID_CREDENTIALS)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Chamber:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+          example: SCU
+        name:
+          type: string
+          example: Sala Regional de Cuautla
+        seat:
+          type: string
+          description: Municipio donde está la sala
+          example: Cuautla
+        distanceKm:
+          type: integer
+          description: Distancia aproximada a la cabecera del distrito del juzgado
+          example: 0
+        forewarned:
+          type: boolean
+          description: Ya conoció este expediente en una segunda instancia anterior
+          example: false
+    AppealRequest:
+      type: object
+      required: [caseFileNumber, courtCode, subjectMatter, chamberCode]
+      properties:
+        caseFileNumber:
+          type: string
+          example: 2026/00431/12
+        courtCode:
+          type: string
+          example: "12"
+        subjectMatter:
+          type: string
+          example: Familiar
+        chamberCode:
+          type: string
+          description: Una de las salas que dio `/api/v1/chambers`
+          example: SCU
+    Appeal:
+      type: object
+      properties:
+        appealNumber:
+          type: string
+          description: Número de toca
+          example: TOCA-2026/0153
+        caseFileNumber:
+          type: string
+          example: 2026/00431/12
+        chamberCode:
+          type: string
+          example: SCU
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: CHAMBER_NOT_ALLOWED
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: string
