@@ -322,13 +322,18 @@
   background-color: rgba(255, 255, 255, 0.89);
 }
 
-.list-search {
-  width: 330px;
+.list-filters .list-search {
+  flex: 1 1 200px;
+  width: auto;
+  min-width: 200px;
+  max-width: 330px;
 }
 
-.list-select {
+.list-filters .list-select {
+  flex: 0 1 180px;
   width: auto;
-  min-width: 170px;
+  min-width: 150px;
+  text-overflow: ellipsis;
 }
 
 .list-band {
@@ -457,4 +462,15 @@ button.list-action {
 
 #statusModal .modal-footer > * {
   flex: 0 0 auto;
+}
+
+.list-table.is-compact tbody td {
+  font-size: 16px;
+}
+
+.list-table .cell-sub {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--mor-text-muted);
 }
