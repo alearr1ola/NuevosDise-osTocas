@@ -13,6 +13,10 @@ public final class PeritosDaos {
         .<ExpertDao>map(JdbcExpertDao::new)
         .orElseGet(InMemoryExpertDao::getInstance);
 
+    private static final ExpertDocumentDao DOCUMENTS = DATABASE
+        .<ExpertDocumentDao>map(JdbcExpertDocumentDao::new)
+        .orElseGet(InMemoryExpertDocumentDao::getInstance);
+
     private PeritosDaos() {
     }
 
@@ -22,5 +26,9 @@ public final class PeritosDaos {
 
     public static ExpertDao experts() {
         return EXPERTS;
+    }
+
+    public static ExpertDocumentDao documents() {
+        return DOCUMENTS;
     }
 }
