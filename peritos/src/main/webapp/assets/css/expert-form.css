@@ -11,3 +11,15 @@
 .expiry-state.is-expired {
   color: #b3261e;
 }
+
+#expertForm .section-card {
+  position: relative;
+}
+
+#expertForm .section-card:first-child {
+  z-index: 3;
+}
+
+#expertForm .dropdown-menu {
+  z-index: 1060;
+}
