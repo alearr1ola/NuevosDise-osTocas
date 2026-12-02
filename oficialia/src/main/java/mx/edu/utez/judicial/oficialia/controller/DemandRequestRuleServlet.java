@@ -51,6 +51,7 @@ public class DemandRequestRuleServlet extends HttpServlet {
         RulingForm form = new RulingForm();
         form.setDecision(request.getParameter("decision"));
         form.setReason(request.getParameter("reason"));
+        form.setObservations(request.getParameter("observations"));
         Map<String, String> errors = form.validate();
         if (!errors.isEmpty()) {
             request.setAttribute("errors", errors);
@@ -94,6 +95,7 @@ public class DemandRequestRuleServlet extends HttpServlet {
         request.setAttribute("demandRequest", demandRequest);
         request.setAttribute("form", form);
         request.setAttribute("maxReasonLength", RulingForm.MAX_REASON_LENGTH);
+        request.setAttribute("maxObservationsLength", RulingForm.MAX_OBSERVATIONS_LENGTH);
         request.getRequestDispatcher(VIEW).forward(request, response);
     }
 
