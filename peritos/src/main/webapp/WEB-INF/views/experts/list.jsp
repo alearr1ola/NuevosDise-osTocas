@@ -111,9 +111,11 @@
                 <td>
                   <div class="list-actions">
                     <a class="list-action" href="${ctx}/experts/edit?id=${expert.id}"><i class="bi bi-pencil"></i> Editar</a>
-                    <span class="list-action is-soon" title="Disponible en un siguiente avance">
+                    <button type="button" class="list-action" data-bs-toggle="modal" data-bs-target="#statusModal"
+                            data-expert-id="${expert.id}" data-expert-name="<c:out value='${expert.fullName}' />"
+                            data-expert-active="${expert.active}">
                       <i class="bi bi-power"></i> <c:out value="${expert.active ? 'Desactivar' : 'Activar'}" />
-                    </span>
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -166,6 +168,38 @@
     </c:if>
   </div>
 </section>
+
+<div class="modal fade modal-mor" id="statusModal" tabindex="-1" aria-labelledby="statusTitle" aria-hidden="true"
+     ${not empty statusError ? 'data-open-on-load' : ''}>
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="${ctx}/experts/status" novalidate>
+      <input type="hidden" name="id" value="${statusError.id}">
+      <input type="hidden" name="active" value="${statusError.active}">
+      <input type="hidden" name="listQuery" value="<c:out value='${pageContext.request.queryString}' />">
+      <div class="modal-header">
+        <h2 class="modal-title" id="statusTitle" data-text-deactivate="Desactivar perito" data-text-activate="Activar perito">
+          <c:out value="${statusError.active ? 'Activar perito' : 'Desactivar perito'}" />
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p data-when="deactivate" ${statusError.active ? 'hidden' : ''}>&iquest;Seguro que desea desactivar a <strong data-expert-name><c:out value="${statusError.name}" /></strong>? Mientras esté inactivo no recibirá nuevas asignaciones automáticas.</p>
+        <p data-when="activate" ${statusError.active ? '' : 'hidden'}>&iquest;Seguro que desea activar a <strong data-expert-name><c:out value="${statusError.name}" /></strong>? Volverá a recibir asignaciones automáticas según su materia y especialidad.</p>
+        <label for="statusReason" class="form-label ${not empty statusError ? 'is-invalid' : ''}">Motivo del cambio de estado *</label>
+        <textarea id="statusReason" name="reason" rows="3" maxlength="500"
+                  class="form-control ${not empty statusError ? 'is-invalid' : ''}"
+                  placeholder="Escriba el motivo&hellip;"><c:out value="${statusError.reason}" /></textarea>
+        <div class="invalid-feedback"><c:out value="${statusError.message}" /></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary" data-text-deactivate="Desactivar perito" data-text-activate="Activar perito">
+          <c:out value="${statusError.active ? 'Activar perito' : 'Desactivar perito'}" />
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <c:if test="${not empty expertRegistered}">
   <div class="modal fade modal-mor" id="registeredModal" tabindex="-1" aria-labelledby="registeredTitle" aria-hidden="true" data-open-on-load>

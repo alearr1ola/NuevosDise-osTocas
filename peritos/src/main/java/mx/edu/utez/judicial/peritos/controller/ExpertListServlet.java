@@ -34,6 +34,7 @@ public class ExpertListServlet extends HttpServlet {
         request.setAttribute("filtered", !query.isEmpty() || !subject.isEmpty() || active != null);
         moveFlash(request, ExpertFormServlet.FLASH_REGISTERED);
         moveFlash(request, ExpertFormServlet.FLASH_UPDATED);
+        moveFlash(request, ExpertStatusServlet.FLASH_STATUS_ERROR);
         request.getRequestDispatcher(VIEW).forward(request, response);
     }
 

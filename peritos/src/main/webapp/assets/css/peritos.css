@@ -402,9 +402,14 @@
   text-decoration: none;
 }
 
-.list-action.is-soon {
-  opacity: 0.55;
-  cursor: default;
+button.list-action {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+#statusModal .form-label.is-invalid {
+  color: #b3261e;
 }
 
 .list-footer {
@@ -443,4 +448,13 @@
 .list-footer .page-link[aria-label] {
   border-color: #6f7f6a;
   background: #e4e9e0;
+}
+
+#statusModal .modal-footer {
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+#statusModal .modal-footer > * {
+  flex: 0 0 auto;
 }

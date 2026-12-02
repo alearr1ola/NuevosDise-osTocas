@@ -5,8 +5,34 @@
     });
   });
 
-  const modal = document.querySelector('[data-open-on-load]');
-  if (modal) {
-    bootstrap.Modal.getOrCreateInstance(modal).show();
+  const statusModal = document.getElementById('statusModal');
+  if (statusModal) {
+    statusModal.addEventListener('show.bs.modal', function (event) {
+      const trigger = event.relatedTarget;
+      if (!trigger) {
+        return;
+      }
+      const deactivate = trigger.dataset.expertActive === 'true';
+      const mode = deactivate ? 'deactivate' : 'activate';
+      statusModal.querySelector('input[name="id"]').value = trigger.dataset.expertId;
+      statusModal.querySelector('input[name="active"]').value = deactivate ? 'false' : 'true';
+      statusModal.querySelectorAll('[data-when]').forEach(function (text) {
+        text.hidden = text.dataset.when !== mode;
+      });
+      statusModal.querySelectorAll('[data-expert-name]').forEach(function (name) {
+        name.textContent = trigger.dataset.expertName;
+      });
+      statusModal.querySelectorAll('[data-text-deactivate]').forEach(function (element) {
+        element.textContent = deactivate ? element.dataset.textDeactivate : element.dataset.textActivate;
+      });
+      const reason = statusModal.querySelector('textarea');
+      reason.value = '';
+      reason.classList.remove('is-invalid');
+      statusModal.querySelector('.form-label').classList.remove('is-invalid');
+    });
   }
+
+  document.querySelectorAll('[data-open-on-load]').forEach(function (modal) {
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+  });
 })();
