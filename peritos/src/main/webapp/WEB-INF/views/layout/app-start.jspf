@@ -97,9 +97,9 @@
         </c:choose>
       </nav>
       <div class="app-bar-end">
-        <span class="app-bar-notifications">
+        <a class="app-bar-notifications" href="${ctx}/notifications">
           <i class="bi bi-bell" aria-hidden="true"></i> Notificaciones
-        </span>
+        </a>
         <c:if test="${not empty sessionScope.currentUser}">
           <span class="app-bar-divider" aria-hidden="true"></span>
           <%@ include file="/WEB-INF/views/layout/user-chip.jspf" %>
