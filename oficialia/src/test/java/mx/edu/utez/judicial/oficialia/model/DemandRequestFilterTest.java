@@ -1,5 +1,6 @@
 package mx.edu.utez.judicial.oficialia.model;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -89,5 +90,37 @@ class DemandRequestFilterTest {
         filter.setStatus("OTRO");
         assertTrue(filter.matches(sample("S-000127/2026")));
         assertFalse(filter.isFiltered());
+    }
+
+    @Test
+    void keepsTheRequestsReceivedWithinTheRangeIncludingBothDays() {
+        DemandRequestFilter filter = new DemandRequestFilter();
+        filter.setReceivedFrom("2026-10-23");
+        filter.setReceivedTo("2026-10-23");
+
+        assertTrue(filter.validate().isEmpty());
+        assertTrue(filter.matches(sample("S-000125/2026")));
+        assertFalse(filter.matches(sample("S-000127/2026")));
+        assertFalse(filter.matches(sample("S-000123/2026")));
+    }
+
+    @Test
+    void eitherEndOfTheRangeCanBeLeftOpen() {
+        DemandRequestFilter filter = new DemandRequestFilter();
+        filter.setReceivedFrom("2026-10-26");
+
+        assertTrue(filter.matches(sample("S-000127/2026")));
+        assertFalse(filter.matches(sample("S-000125/2026")));
+    }
+
+    @Test
+    void marksAnInvalidDateAndARangeBackwards() {
+        DemandRequestFilter filter = new DemandRequestFilter();
+        filter.setReceivedFrom("26/10/2026");
+        assertEquals("Escriba una fecha válida.", filter.validate().get("receivedFrom"));
+
+        filter.setReceivedFrom("2026-10-26");
+        filter.setReceivedTo("2026-10-20");
+        assertEquals("La fecha final no puede ser anterior a la inicial.", filter.validate().get("receivedTo"));
     }
 }
