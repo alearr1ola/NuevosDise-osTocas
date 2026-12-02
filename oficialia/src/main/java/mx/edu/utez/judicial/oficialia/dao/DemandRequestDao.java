@@ -44,7 +44,12 @@ public interface DemandRequestDao {
      * @return the case file number
      * @throws IllegalStateException when the request was ruled in the meantime
      */
-    String admit(DemandRequest request, User clerk, LocalDateTime ruledAt);
+    String admit(DemandRequest request, User clerk, LocalDateTime ruledAt, String observations);
+
+    /** Like {@link #admit(DemandRequest, User, LocalDateTime, String)}, without observations. */
+    default String admit(DemandRequest request, User clerk, LocalDateTime ruledAt) {
+        return admit(request, clerk, ruledAt, null);
+    }
 
     /** Records the desk the hearings service assigned to an open case file whose desk is still pending. */
     void assignHearingDesk(String caseFileNumber, String deskName, LocalDateTime assignedAt);
@@ -54,5 +59,10 @@ public interface DemandRequestDao {
      *
      * @throws IllegalStateException when the request was ruled in the meantime
      */
-    void reject(DemandRequest request, String reason, User clerk, LocalDateTime ruledAt);
+    void reject(DemandRequest request, String reason, User clerk, LocalDateTime ruledAt, String observations);
+
+    /** Like {@link #reject(DemandRequest, String, User, LocalDateTime, String)}, without observations. */
+    default void reject(DemandRequest request, String reason, User clerk, LocalDateTime ruledAt) {
+        reject(request, reason, clerk, ruledAt, null);
+    }
 }

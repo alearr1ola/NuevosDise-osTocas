@@ -79,7 +79,7 @@ public class InMemoryDemandRequestDao implements DemandRequestDao {
 
     /** Synchronized, so two clerks of the same court never get the same number. */
     @Override
-    public synchronized String admit(DemandRequest request, User clerk, LocalDateTime ruledAt) {
+    public synchronized String admit(DemandRequest request, User clerk, LocalDateTime ruledAt, String observations) {
         String number = nextCaseFileNumber(request.getCourtCode(), ruledAt.getYear());
         stored(request).recordAdmissible(number, null, clerk.getFullName(), ruledAt);
         return number;
@@ -94,7 +94,8 @@ public class InMemoryDemandRequestDao implements DemandRequestDao {
     }
 
     @Override
-    public synchronized void reject(DemandRequest request, String reason, User clerk, LocalDateTime ruledAt) {
+    public synchronized void reject(DemandRequest request, String reason, User clerk, LocalDateTime ruledAt,
+                                    String observations) {
         stored(request).recordInadmissible(reason, clerk.getFullName(), ruledAt);
     }
 
