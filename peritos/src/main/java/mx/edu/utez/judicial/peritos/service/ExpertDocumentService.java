@@ -22,7 +22,8 @@ public class ExpertDocumentService {
 
     static final String NO_FILE = "Seleccione un archivo.";
     static final String ONLY_PDF = "Solo se permiten archivos PDF.";
-    static final String TOO_LARGE = "El archivo excede el máximo de 10 MB.";
+    public static final String TOO_LARGE = "El archivo excede el máximo de 10 MB.";
+    public static final String REQUEST_TOO_LARGE = "Los archivos juntos superan el máximo de 60 MB.";
     static final String NOT_A_PDF = "El archivo no es un PDF válido.";
     static final String UNKNOWN_EXPERT = "El perito que busca no existe.";
 
