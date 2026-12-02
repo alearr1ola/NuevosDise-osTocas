@@ -8,13 +8,17 @@ import mx.edu.utez.judicial.oficialia.dao.OficialiaDaos;
 import mx.edu.utez.judicial.oficialia.exception.AccessDeniedException;
 import mx.edu.utez.judicial.oficialia.exception.NotFoundException;
 import mx.edu.utez.judicial.oficialia.model.DemandRequest;
+import mx.edu.utez.judicial.oficialia.model.DemandRequestFilter;
 import mx.edu.utez.judicial.oficialia.model.RequestStatus;
+import mx.edu.utez.judicial.oficialia.model.ResultPage;
 
 /**
  * Queries the demand requests of the user's court (RF 3.2 and 3.3).
  * A user only sees the requests of their own court.
  */
 public class DemandRequestService {
+
+    public static final int PAGE_SIZE = 10;
 
     private final DemandRequestDao demandRequestDao;
 
@@ -30,6 +34,18 @@ public class DemandRequestService {
      * Finds the court's requests whose folio or parties contain the text and that have the given status.
      * Blank filters are ignored. Results are sorted from newest to oldest.
      */
+    /**
+     * One page of the requests of the user's court that pass the filter, newest folio first (DFR 3.2). The
+     * search never leaves that court.
+     */
+    public ResultPage<DemandRequest> search(String courtName, DemandRequestFilter filter, int page) {
+        List<DemandRequest> found = demandRequestDao.findByCourt(courtName).stream()
+                .filter(filter::matches)
+                .sorted(Comparator.comparing(DemandRequest::getFolio).reversed())
+                .toList();
+        return ResultPage.of(found, page, PAGE_SIZE);
+    }
+
     public List<DemandRequest> search(String courtName, String text, RequestStatus status) {
         String needle = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
         return demandRequestDao.findByCourt(courtName).stream()
