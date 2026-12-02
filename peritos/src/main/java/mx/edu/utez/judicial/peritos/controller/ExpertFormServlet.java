@@ -15,20 +15,22 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import mx.edu.utez.judicial.common.api.ApiJson;
 import mx.edu.utez.judicial.peritos.dao.SpecialtyCatalog;
 import mx.edu.utez.judicial.peritos.exception.NotFoundException;
-import mx.edu.utez.judicial.peritos.model.CertificationStatus;
 import mx.edu.utez.judicial.peritos.model.ExpertForm;
+import mx.edu.utez.judicial.peritos.model.PhoneCountry;
 import mx.edu.utez.judicial.peritos.model.Subject;
 import mx.edu.utez.judicial.peritos.service.ExpertDocumentService;
 import mx.edu.utez.judicial.peritos.service.ExpertService;
 
 @WebServlet({"/experts/new", "/experts/edit"})
-@MultipartConfig(maxFileSize = 11L * 1024 * 1024, maxRequestSize = 60L * 1024 * 1024)
+@MultipartConfig(maxFileSize = 60L * 1024 * 1024, maxRequestSize = 60L * 1024 * 1024)
 public class ExpertFormServlet extends HttpServlet {
 
     public static final String FLASH_REGISTERED = "expertRegistered";
     public static final String FLASH_UPDATED = "expertUpdated";
+    public static final String FLASH_SUCCESS = "flashSuccess";
 
     private static final String VIEW = "/WEB-INF/views/experts/form.jsp";
     private static final String LIST = "/experts";
@@ -51,8 +53,6 @@ public class ExpertFormServlet extends HttpServlet {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
                 return;
             }
-        } else {
-            form.setCertificationStatus(CertificationStatus.VALID.name());
         }
         show(request, response, id, form, Map.of());
     }
@@ -65,21 +65,30 @@ public class ExpertFormServlet extends HttpServlet {
         form.setFirstName(request.getParameter("firstName"));
         form.setLastName(request.getParameter("lastName"));
         form.setEmail(request.getParameter("email"));
+        form.setPhoneCountry(request.getParameter("phoneCountry"));
         form.setPhone(request.getParameter("phone"));
         form.setProfessionalLicense(request.getParameter("professionalLicense"));
         form.setSpecialty(request.getParameter("specialty"));
         String[] subjects = request.getParameterValues("subjects");
         form.setSubjects(subjects == null ? List.of() : Arrays.asList(subjects));
-        form.setCertificationStatus(request.getParameter("certificationStatus"));
         form.setCertificationExpiry(request.getParameter("certificationExpiry"));
 
-        List<Upload> uploads = readUploads(request);
+        List<Upload> uploads = List.of();
+        String uploadProblem = null;
+        try {
+            uploads = readUploads(request);
+        } catch (IllegalStateException e) {
+            uploadProblem = tooLargeMessage(e);
+        }
         Map<String, String> errors = new LinkedHashMap<>();
         try {
             errors.putAll(expertService.validate(form, id));
         } catch (NotFoundException e) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
             return;
+        }
+        if (uploadProblem != null) {
+            errors.put("documents", uploadProblem);
         }
         for (Upload upload : uploads) {
             String problem = documentService.problemWith(upload.fileName(), upload.data());
@@ -108,8 +117,12 @@ public class ExpertFormServlet extends HttpServlet {
                 documentService.upload(saving.expert().getId(), upload.fileName(), content);
             }
         }
-        request.getSession().setAttribute(id == null ? FLASH_REGISTERED : FLASH_UPDATED,
-            saving.expert().getFullName());
+        if (id == null) {
+            request.getSession().setAttribute(FLASH_REGISTERED, saving.expert().getFullName());
+        } else {
+            request.getSession().setAttribute(FLASH_SUCCESS,
+                "Se guardaron los cambios de " + saving.expert().getFullName() + ".");
+        }
         response.sendRedirect(request.getContextPath() + LIST);
     }
 
@@ -124,6 +137,13 @@ public class ExpertFormServlet extends HttpServlet {
             }
         }
         return uploads;
+    }
+
+    private static String tooLargeMessage(IllegalStateException e) {
+        Throwable cause = e.getCause() == null ? e : e.getCause();
+        return cause.getClass().getSimpleName().startsWith("FileSize")
+            ? ExpertDocumentService.TOO_LARGE
+            : ExpertDocumentService.REQUEST_TOO_LARGE;
     }
 
     private static Long editedId(HttpServletRequest request) {
@@ -144,8 +164,11 @@ public class ExpertFormServlet extends HttpServlet {
         request.setAttribute("errors", errors);
         request.setAttribute("missingCount", ExpertForm.missingCount(errors));
         request.setAttribute("subjectOptions", Subject.values());
-        request.setAttribute("certificationOptions", CertificationStatus.values());
-        request.setAttribute("specialtyBranches", SpecialtyCatalog.getInstance().findAll());
+        request.setAttribute("phoneCountries", PhoneCountry.values());
+        request.setAttribute("specialtyNames", ApiJson.write(SpecialtyCatalog.getInstance().findAll().stream()
+            .flatMap(branch -> branch.getSpecialties().stream())
+            .sorted()
+            .toList()));
         request.getRequestDispatcher(VIEW).forward(request, response);
     }
 }
