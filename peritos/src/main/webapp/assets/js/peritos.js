@@ -18,7 +18,10 @@
     document.getElementById('confirmTitle').textContent = options.title;
     document.getElementById('confirmText').textContent = options.text;
     document.getElementById('confirmCancel').textContent = options.cancelText;
-    document.getElementById('confirmAccept').textContent = options.acceptText;
+    const accept = document.getElementById('confirmAccept');
+    accept.textContent = options.acceptText;
+    accept.classList.toggle('btn-danger-mor', Boolean(options.danger));
+    accept.classList.toggle('btn-primary', !options.danger);
     onAccept = options.accept;
     bootstrap.Modal.getOrCreateInstance(modal).show();
   };
