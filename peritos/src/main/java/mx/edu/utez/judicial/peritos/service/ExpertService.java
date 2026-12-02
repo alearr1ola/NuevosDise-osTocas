@@ -17,6 +17,7 @@ import mx.edu.utez.judicial.peritos.util.SearchText;
 public class ExpertService {
 
     public static final int PAGE_SIZE = 5;
+    public static final int MAX_REASON_LENGTH = 500;
 
     static final String UNKNOWN_SPECIALTY = "Elija una especialidad de la lista.";
     static final String EMAIL_TAKEN = "Ya existe un perito con este correo electrónico.";
@@ -120,6 +121,19 @@ public class ExpertService {
         } catch (DuplicateExpertException e) {
             return Saving.rejected(duplicateError(e));
         }
+    }
+
+    public Map<String, String> changeStatus(long id, boolean active, String reason) {
+        get(id);
+        String cleanReason = reason == null ? "" : reason.trim();
+        if (cleanReason.isEmpty()) {
+            return Map.of("reason", ExpertForm.REQUIRED);
+        }
+        if (cleanReason.length() > MAX_REASON_LENGTH) {
+            return Map.of("reason", "Use como máximo " + MAX_REASON_LENGTH + " caracteres.");
+        }
+        expertDao.changeStatus(id, active, cleanReason);
+        return Map.of();
     }
 
     static Map<String, String> duplicateError(DuplicateExpertException e) {
