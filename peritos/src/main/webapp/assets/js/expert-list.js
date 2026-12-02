@@ -1,4 +1,8 @@
 (function () {
+  document.querySelectorAll('.modal').forEach(function (modal) {
+    document.body.appendChild(modal);
+  });
+
   document.querySelectorAll('[data-auto-submit]').forEach(function (select) {
     select.addEventListener('change', function () {
       select.form.submit();

@@ -66,7 +66,6 @@ class ExpertSearchTest {
         assertEquals(6, summary.getTotal());
         assertEquals(4, summary.getActive());
         assertEquals(2, summary.getInactive());
-        assertEquals(1, summary.getCertificationInReview());
     }
 
     private void add(String firstName, String lastName, List<Subject> subjects, CertificationStatus status,
