@@ -7,15 +7,30 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
+import mx.edu.utez.judicial.peritos.model.AuditAction;
+import mx.edu.utez.judicial.peritos.model.AuditEntry;
 import mx.edu.utez.judicial.peritos.model.Expert;
 
 public class InMemoryExpertDao implements ExpertDao {
 
-    private static final InMemoryExpertDao INSTANCE = new InMemoryExpertDao();
+    private static final InMemoryExpertDao INSTANCE = new InMemoryExpertDao(InMemoryAuditLogDao.getInstance());
 
     private final ConcurrentMap<Long, Expert> expertsById = new ConcurrentHashMap<>();
     private final AtomicLong nextId = new AtomicLong(1);
     private final List<String> statusReasons = new CopyOnWriteArrayList<>();
+    private final InMemoryAuditLogDao auditLog;
+
+    public InMemoryExpertDao() {
+        this(new InMemoryAuditLogDao());
+    }
+
+    public InMemoryExpertDao(InMemoryAuditLogDao auditLog) {
+        this.auditLog = auditLog;
+    }
+
+    public InMemoryAuditLogDao auditLog() {
+        return auditLog;
+    }
 
     public static InMemoryExpertDao getInstance() {
         return INSTANCE;
@@ -39,6 +54,7 @@ public class InMemoryExpertDao implements ExpertDao {
         rejectDuplicates(expert, null);
         long id = nextId.getAndIncrement();
         expertsById.put(id, expert.withId(id));
+        auditLog.record(AuditEntry.ofExpert(AuditAction.EXPERT_REGISTERED, expert.withId(id), null));
         return id;
     }
 
@@ -49,6 +65,7 @@ public class InMemoryExpertDao implements ExpertDao {
         }
         rejectDuplicates(expert, expert.getId());
         expertsById.put(expert.getId(), expert);
+        auditLog.record(AuditEntry.ofExpert(AuditAction.EXPERT_UPDATED, expert, null));
     }
 
     @Override
@@ -59,6 +76,8 @@ public class InMemoryExpertDao implements ExpertDao {
         }
         expertsById.put(id, expert.withActive(active));
         statusReasons.add(reason);
+        auditLog.record(AuditEntry.ofExpert(active ? AuditAction.EXPERT_ACTIVATED : AuditAction.EXPERT_DEACTIVATED,
+            expert.withActive(active), reason));
     }
 
     public List<String> statusReasons() {

@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import mx.edu.utez.judicial.common.db.Database;
+import mx.edu.utez.judicial.peritos.model.AuditAction;
+import mx.edu.utez.judicial.peritos.model.AuditEntry;
 import mx.edu.utez.judicial.peritos.model.CertificationStatus;
 import mx.edu.utez.judicial.peritos.model.Expert;
 import mx.edu.utez.judicial.peritos.model.Subject;
@@ -61,24 +63,28 @@ public class JdbcExpertDao implements ExpertDao {
     @Override
     public Optional<Expert> findById(long id) {
         try (Connection connection = database.getConnection()) {
-            List<Subject> subjects = new ArrayList<>();
-            try (PreparedStatement statement = connection.prepareStatement(
-                     "SELECT subject_code FROM expert_subjects WHERE expert_id = ? ORDER BY subject_code")) {
-                statement.setLong(1, id);
-                try (ResultSet rows = statement.executeQuery()) {
-                    while (rows.next()) {
-                        subjects.add(Subject.valueOf(rows.getString("subject_code")));
-                    }
-                }
-            }
-            try (PreparedStatement statement = connection.prepareStatement(SELECT_EXPERTS + " WHERE id = ?")) {
-                statement.setLong(1, id);
-                try (ResultSet rows = statement.executeQuery()) {
-                    return rows.next() ? Optional.of(toExpert(rows, subjects)) : Optional.empty();
-                }
-            }
+            return Optional.ofNullable(findById(connection, id));
         } catch (SQLException e) {
             throw new DataAccessException("Could not read the expert " + id, e);
+        }
+    }
+
+    static Expert findById(Connection connection, long id) throws SQLException {
+        List<Subject> subjects = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(
+                 "SELECT subject_code FROM expert_subjects WHERE expert_id = ? ORDER BY subject_code")) {
+            statement.setLong(1, id);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    subjects.add(Subject.valueOf(rows.getString("subject_code")));
+                }
+            }
+        }
+        try (PreparedStatement statement = connection.prepareStatement(SELECT_EXPERTS + " WHERE id = ?")) {
+            statement.setLong(1, id);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next() ? toExpert(rows, subjects) : null;
+            }
         }
     }
 
@@ -100,6 +106,8 @@ public class JdbcExpertDao implements ExpertDao {
                     }
                 }
                 insertSubjects(connection, id, expert.getSubjects());
+                JdbcAuditLogDao.record(connection, AuditEntry.ofExpert(AuditAction.EXPERT_REGISTERED, expert.withId(id),
+                    null));
                 connection.commit();
                 return id;
             } catch (SQLException e) {
@@ -132,6 +140,7 @@ public class JdbcExpertDao implements ExpertDao {
                     statement.executeUpdate();
                 }
                 insertSubjects(connection, expert.getId(), expert.getSubjects());
+                JdbcAuditLogDao.record(connection, AuditEntry.ofExpert(AuditAction.EXPERT_UPDATED, expert, null));
                 connection.commit();
             } catch (SQLException e) {
                 connection.rollback();
@@ -161,6 +170,11 @@ public class JdbcExpertDao implements ExpertDao {
                     statement.setBoolean(2, active);
                     statement.setString(3, reason);
                     statement.executeUpdate();
+                }
+                Expert changed = findById(connection, id);
+                if (changed != null) {
+                    JdbcAuditLogDao.record(connection, AuditEntry.ofExpert(
+                        active ? AuditAction.EXPERT_ACTIVATED : AuditAction.EXPERT_DEACTIVATED, changed, reason));
                 }
                 connection.commit();
             } catch (SQLException e) {
