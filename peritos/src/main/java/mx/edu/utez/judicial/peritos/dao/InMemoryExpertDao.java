@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 import mx.edu.utez.judicial.peritos.model.Expert;
 
@@ -14,6 +15,7 @@ public class InMemoryExpertDao implements ExpertDao {
 
     private final ConcurrentMap<Long, Expert> expertsById = new ConcurrentHashMap<>();
     private final AtomicLong nextId = new AtomicLong(1);
+    private final List<String> statusReasons = new CopyOnWriteArrayList<>();
 
     public static InMemoryExpertDao getInstance() {
         return INSTANCE;
@@ -47,6 +49,20 @@ public class InMemoryExpertDao implements ExpertDao {
         }
         rejectDuplicates(expert, expert.getId());
         expertsById.put(expert.getId(), expert);
+    }
+
+    @Override
+    public synchronized void changeStatus(long id, boolean active, String reason) {
+        Expert expert = expertsById.get(id);
+        if (expert == null) {
+            return;
+        }
+        expertsById.put(id, expert.withActive(active));
+        statusReasons.add(reason);
+    }
+
+    public List<String> statusReasons() {
+        return List.copyOf(statusReasons);
     }
 
     private void rejectDuplicates(Expert expert, Long ownId) {

@@ -13,4 +13,6 @@ public interface ExpertDao {
     long insert(Expert expert);
 
     void update(Expert expert);
+
+    void changeStatus(long id, boolean active, String reason);
 }

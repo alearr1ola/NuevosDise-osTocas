@@ -38,6 +38,11 @@ public class Expert {
             certificationStatus, certificationExpiry, active);
     }
 
+    public Expert withActive(boolean newActive) {
+        return new Expert(id, firstName, lastName, email, phone, professionalLicense, specialty, subjects,
+            certificationStatus, certificationExpiry, newActive);
+    }
+
     public Long getId() {
         return id;
     }

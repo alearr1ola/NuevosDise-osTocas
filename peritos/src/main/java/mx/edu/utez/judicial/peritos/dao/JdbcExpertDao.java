@@ -144,6 +144,34 @@ public class JdbcExpertDao implements ExpertDao {
         }
     }
 
+    @Override
+    public void changeStatus(long id, boolean active, String reason) {
+        try (Connection connection = database.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                try (PreparedStatement statement = connection.prepareStatement(
+                         "UPDATE experts SET active = ? WHERE id = ?")) {
+                    statement.setBoolean(1, active);
+                    statement.setLong(2, id);
+                    statement.executeUpdate();
+                }
+                try (PreparedStatement statement = connection.prepareStatement(
+                         "INSERT INTO expert_status_changes (expert_id, active, reason) VALUES (?, ?, ?)")) {
+                    statement.setLong(1, id);
+                    statement.setBoolean(2, active);
+                    statement.setString(3, reason);
+                    statement.executeUpdate();
+                }
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not change the status of the expert " + id, e);
+        }
+    }
+
     private static void bind(PreparedStatement statement, Expert expert) throws SQLException {
         statement.setString(1, expert.getFirstName());
         statement.setString(2, expert.getLastName());
