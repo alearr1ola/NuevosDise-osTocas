@@ -38,6 +38,18 @@ public class DeskService {
         this.userDao = userDao;
     }
 
+    /**
+     * Returns all active desks ordered by their assigned court identifier
+     * placing desks without an assigned court at the end, then sorted by desk name
+     */
+    public List<Desk> findActiveOrderedByCourt() {
+        return deskDao.findActive().stream()
+            .sorted(Comparator
+                .comparing(Desk::getCourtId, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(Desk::getDeskName, Comparator.nullsLast(Comparator.naturalOrder())))
+            .toList();
+    }
+
     public List<Desk> findAll(String search, String matter) {
         String cleanSearch = search == null ? "" : search.trim().toLowerCase();
         String cleanMatter = matter == null ? "" : matter.trim();
