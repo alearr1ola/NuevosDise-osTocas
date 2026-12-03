@@ -17,6 +17,9 @@
     </div>
     <p class="user-menu-email"><c:out value="${sessionScope.currentUser.email}" /></p>
     <hr class="user-menu-divider">
+    <button type="button" class="user-menu-item" data-bs-toggle="modal" data-bs-target="#passwordModal">
+      <i class="bi bi-lock" aria-hidden="true"></i> Cambiar contraseña
+    </button>
     <form method="post" action="${ctx}/logout">
       <button type="submit" class="user-menu-item">
         <span class="icon-sign-out" aria-hidden="true"></span> Cerrar sesión

@@ -3,6 +3,11 @@
     document.body.appendChild(modal);
   });
 
+  const passwordModal = document.getElementById('passwordModal');
+  if (passwordModal && passwordModal.dataset.autoOpen === 'true') {
+    bootstrap.Modal.getOrCreateInstance(passwordModal).show();
+  }
+
   document.querySelectorAll('.toast').forEach(function (toast) {
     bootstrap.Toast.getOrCreateInstance(toast).show();
   });

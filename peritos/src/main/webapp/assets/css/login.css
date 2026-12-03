@@ -187,8 +187,7 @@
   line-height: 20px;
 }
 
-.login-page .form-control,
-.password-modal .form-control {
+.login-page .form-control {
   min-height: 48px;
   padding: 0 16px;
   border: 1.25px solid var(--mor-white);
@@ -200,8 +199,7 @@
   line-height: 22px;
 }
 
-.login-page .form-control.is-invalid,
-.password-modal .form-control.is-invalid {
+.login-page .form-control.is-invalid {
   border: 1.25px solid var(--mor-danger);
   padding-right: 16px;
 }
