@@ -10,7 +10,11 @@ public interface ExpertDao {
 
     Optional<Expert> findById(long id);
 
-    long insert(Expert expert);
+    default long insert(Expert expert) {
+        return insert(expert, null);
+    }
+
+    long insert(Expert expert, String accountPasswordHash);
 
     void update(Expert expert);
 

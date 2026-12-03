@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import mx.edu.utez.judicial.peritos.model.AuditAction;
 import mx.edu.utez.judicial.peritos.model.AuditEntry;
 import mx.edu.utez.judicial.peritos.model.Expert;
+import mx.edu.utez.judicial.peritos.model.UserRole;
 
 public class InMemoryExpertDao implements ExpertDao {
 
@@ -19,6 +20,7 @@ public class InMemoryExpertDao implements ExpertDao {
     private final AtomicLong nextId = new AtomicLong(1);
     private final List<String> statusReasons = new CopyOnWriteArrayList<>();
     private final InMemoryAuditLogDao auditLog;
+    private final InMemoryUserDao accounts = new InMemoryUserDao(this::findById);
 
     public InMemoryExpertDao() {
         this(new InMemoryAuditLogDao());
@@ -30,6 +32,10 @@ public class InMemoryExpertDao implements ExpertDao {
 
     public InMemoryAuditLogDao auditLog() {
         return auditLog;
+    }
+
+    public InMemoryUserDao accounts() {
+        return accounts;
     }
 
     public static InMemoryExpertDao getInstance() {
@@ -50,10 +56,14 @@ public class InMemoryExpertDao implements ExpertDao {
     }
 
     @Override
-    public synchronized long insert(Expert expert) {
+    public synchronized long insert(Expert expert, String accountPasswordHash) {
         rejectDuplicates(expert, null);
         long id = nextId.getAndIncrement();
         expertsById.put(id, expert.withId(id));
+        if (accountPasswordHash != null) {
+            accounts.insert(expert.getFirstName(), expert.getLastName(), expert.getEmail(), UserRole.EXPERT, id,
+                accountPasswordHash, true);
+        }
         auditLog.record(AuditEntry.ofExpert(AuditAction.EXPERT_REGISTERED, expert.withId(id), null));
         return id;
     }
@@ -65,6 +75,7 @@ public class InMemoryExpertDao implements ExpertDao {
         }
         rejectDuplicates(expert, expert.getId());
         expertsById.put(expert.getId(), expert);
+        accounts.updateExpertAccount(expert);
         auditLog.record(AuditEntry.ofExpert(AuditAction.EXPERT_UPDATED, expert, null));
     }
 

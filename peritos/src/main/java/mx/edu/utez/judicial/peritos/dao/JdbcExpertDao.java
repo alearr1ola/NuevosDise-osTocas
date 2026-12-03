@@ -89,7 +89,7 @@ public class JdbcExpertDao implements ExpertDao {
     }
 
     @Override
-    public long insert(Expert expert) {
+    public long insert(Expert expert, String accountPasswordHash) {
         String sql = "INSERT INTO experts (first_name, last_name, email, phone, professional_license, specialty, "
             + "certification_status, certification_expiry, active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection connection = database.getConnection()) {
@@ -106,6 +106,9 @@ public class JdbcExpertDao implements ExpertDao {
                     }
                 }
                 insertSubjects(connection, id, expert.getSubjects());
+                if (accountPasswordHash != null) {
+                    JdbcUserDao.insertExpertAccount(connection, expert.withId(id), accountPasswordHash);
+                }
                 JdbcAuditLogDao.record(connection, AuditEntry.ofExpert(AuditAction.EXPERT_REGISTERED, expert.withId(id),
                     null));
                 connection.commit();
@@ -140,6 +143,7 @@ public class JdbcExpertDao implements ExpertDao {
                     statement.executeUpdate();
                 }
                 insertSubjects(connection, expert.getId(), expert.getSubjects());
+                JdbcUserDao.updateExpertAccount(connection, expert);
                 JdbcAuditLogDao.record(connection, AuditEntry.ofExpert(AuditAction.EXPERT_UPDATED, expert, null));
                 connection.commit();
             } catch (SQLException e) {
