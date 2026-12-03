@@ -4,9 +4,9 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import mx.edu.utez.judicial.audiencias.dao.DataAccessException;
 import mx.edu.utez.judicial.audiencias.dao.HearingsDaos;
 import mx.edu.utez.judicial.audiencias.dao.desk.JdbcDeskDao;
-import mx.edu.utez.judicial.audiencias.dao.DataAccessException;
 import mx.edu.utez.judicial.audiencias.model.Desk;
 import mx.edu.utez.judicial.audiencias.service.DeskService;
 import mx.edu.utez.judicial.common.api.ApiJson;
@@ -19,7 +19,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Public REST API servlet exposing active judicial desks ordered by court identifier.
+ * REST API servlet exposing active judicial desks.
  */
 @WebServlet(name = "DeskApiController", urlPatterns = {"/api/v1/desks", "/api/v1/desks/*"})
 public class DeskApiController extends HttpServlet {
@@ -41,7 +41,7 @@ public class DeskApiController extends HttpServlet {
 
     /**
      * Handles GET requests:
-     * - {@code GET /api/v1/desks} returns all active desks ordered by court ID.
+     * - {@code GET /api/v1/desks?courtCode=...&subjectMatter=...} returns active desks matching optional filters.
      * - {@code GET /api/v1/desks/{id}} returns a single desk matching the given ID.
      */
     @Override
@@ -56,9 +56,12 @@ public class DeskApiController extends HttpServlet {
         String pathInfo = request.getPathInfo();
 
         try {
-            // GET /api/v1/desks -> active desks ordered by court_id
+            // GET /api/v1/desks -> active desks filtered by optional courtCode and subjectMatter
             if (pathInfo == null || pathInfo.equals("/")) {
-                var desks = deskService.findActiveOrderedByCourt().stream()
+                String courtCode = request.getParameter("courtCode");
+                String subjectMatter = request.getParameter("subjectMatter");
+
+                var desks = deskService.findActiveByFilters(courtCode, subjectMatter).stream()
                     .map(DeskApiController::toJson)
                     .toList();
 
@@ -108,10 +111,9 @@ public class DeskApiController extends HttpServlet {
         Map<String, Object> json = new LinkedHashMap<>();
         json.put("id", desk.getId());
         json.put("deskName", desk.getDeskName());
-        json.put("matter", desk.getMatter());
+        json.put("courtCode", desk.getCourtId());
+        json.put("subjectMatter", desk.getMatter());
         json.put("active", desk.isActive());
-        json.put("userId", desk.getUserId());
-        json.put("courtId", desk.getCourtId());
         return json;
     }
 
