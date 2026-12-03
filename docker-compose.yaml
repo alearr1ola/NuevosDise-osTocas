@@ -53,7 +53,7 @@ services:
       OFICIALIA_ADMIN_EMAIL: ${OFICIALIA_ADMIN_EMAIL:-}
       OFICIALIA_ADMIN_PASSWORD: ${OFICIALIA_ADMIN_PASSWORD:-}
       OFICIALIA_SAMPLE_USERS: ${OFICIALIA_SAMPLE_USERS:-false}
-      # Desks of the Audiencias system; without a URL the sample desks are used (contracts/audiencias.yaml)
+      # Desks of the Audiencias system (GET /api/v1/desks); without a URL the sample desks are used
       OFICIALIA_AUDIENCIAS_URL: ${OFICIALIA_AUDIENCIAS_URL:-}
       OFICIALIA_AUDIENCIAS_API_KEY: ${OFICIALIA_AUDIENCIAS_API_KEY:-}
       # Chambers of the Tocas system; without a URL the sample chambers are used (contracts/tocas.yaml)

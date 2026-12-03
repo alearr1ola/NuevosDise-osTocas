@@ -6,85 +6,81 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Map;
-import mx.edu.utez.judicial.common.api.ApiJson;
 import mx.edu.utez.judicial.oficialia.exception.ServiceUnavailableException;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.JsonNode;
 
 class HttpHearingDeskClientTest {
 
-    @Test
-    void asksForTheDeskOfTheCourtThatHearsTheSubjectMatterWithTheKey() throws Exception {
-        try (FakeService audiencias = new FakeService().answering(201,
-                "{\"caseFileNumber\":\"2026/00431/12\",\"deskCode\":\"CUA-M2\",\"deskName\":\"Mesa 2\"}")) {
-            HttpHearingDeskClient client =
-                new HttpHearingDeskClient(new ServiceConnection("Audiencias", audiencias.url() + "/", "clave-1"));
+    // As #176 answers today: every active desk, with courtId and matter
+    private static final String EVERY_DESK = "{\"count\":4,\"data\":["
+        + "{\"id\":1,\"deskName\":\"Mesa 1\",\"matter\":\"Familiar\",\"active\":true,\"courtId\":\"05\"},"
+        + "{\"id\":2,\"deskName\":\"Mesa 2\",\"matter\":\"Familiar\",\"active\":true,\"courtId\":\"12\"},"
+        + "{\"id\":3,\"deskName\":\"Mesa 3\",\"matter\":\"Civil\",\"active\":true,\"courtId\":\"12\"},"
+        + "{\"id\":4,\"deskName\":\"Mesa 4\",\"matter\":\"familiar\",\"active\":true,\"courtId\":\"12\"}]}";
 
-            assertEquals("Mesa 2", client.assignDesk("2026/00431/12", "Familiar"));
+    private static HttpHearingDeskClient client(FakeService audiencias, String key) {
+        return new HttpHearingDeskClient(new ServiceConnection("Audiencias", audiencias.url() + "/", key));
+    }
+
+    @Test
+    void asksForTheDesksOfTheCourtAndSubjectMatterWithTheKey() throws Exception {
+        try (FakeService audiencias = new FakeService().answering(200, EVERY_DESK)) {
+            assertEquals(List.of("Mesa 2", "Mesa 4"), client(audiencias, "clave-1").desksFor("12", "Familiar"));
 
             FakeService.Received request = audiencias.last();
-            assertEquals("POST", request.method());
-            assertEquals("/api/v1/desk-assignments", request.pathAndQuery());
+            assertEquals("GET", request.method());
+            assertEquals("/api/v1/desks?courtCode=12&subjectMatter=Familiar", request.pathAndQuery());
             assertEquals("clave-1", request.header("X-Api-Key"));
-            JsonNode body = ApiJson.MAPPER.readTree(request.body());
-            assertEquals("2026/00431/12", body.path("caseFileNumber").asString());
-            assertEquals("12", body.path("courtCode").asString());
-            assertEquals("Familiar", body.path("subjectMatter").asString());
         }
     }
 
     @Test
-    void takesTheDeskTheCaseFileAlreadyHadOnARetry() throws Exception {
-        try (FakeService audiencias = new FakeService().answering(200, "{\"deskName\":\"Mesa 2\"}")) {
-            HttpHearingDeskClient client =
-                new HttpHearingDeskClient(new ServiceConnection("Audiencias", audiencias.url(), "clave-1"));
-
-            assertEquals("Mesa 2", client.assignDesk("2026/00431/12", "Familiar"));
+    void readsTheFieldsWithTheNamesTheOtherContractsUse() throws Exception {
+        try (FakeService audiencias = new FakeService().answering(200, "{\"data\":["
+                + "{\"deskName\":\"Mesa 2\",\"subjectMatter\":\"Civil\",\"courtCode\":\"12\"},"
+                + "{\"deskName\":\"Mesa 5\",\"subjectMatter\":\"Civil\",\"courtCode\":\"12\",\"active\":false}]}")) {
+            assertEquals(List.of("Mesa 2"), client(audiencias, "k").desksFor("12", "Civil"));
         }
     }
 
     @Test
-    void leavesTheDeskPendingWhenAudienciasRefusesOrFails() throws Exception {
-        for (int status : new int[] {401, 422, 500, 503}) {
+    void givesNoDeskWhenTheCourtHasNoneForTheSubjectMatter() throws Exception {
+        try (FakeService audiencias = new FakeService().answering(200, EVERY_DESK)) {
+            assertTrue(client(audiencias, "k").desksFor("12", "Penal").isEmpty());
+        }
+    }
+
+    @Test
+    void failsWhenAudienciasRefusesFailsOrAnswersWithoutDesks() throws Exception {
+        for (int status : new int[] {401, 500, 503}) {
             try (FakeService audiencias = new FakeService().answering(status,
-                    "{\"error\":{\"code\":\"NO_DESK_FOR_SUBJECT_MATTER\",\"message\":\"x\",\"details\":[]}}")) {
-                HttpHearingDeskClient client =
-                    new HttpHearingDeskClient(new ServiceConnection("Audiencias", audiencias.url(), "clave-1"));
-
+                    "{\"error\":{\"code\":\"DATABASE_UNAVAILABLE\",\"message\":\"x\",\"details\":[]}}")) {
                 ServiceUnavailableException e = assertThrows(ServiceUnavailableException.class,
-                    () -> client.assignDesk("2026/00431/12", "Familiar"));
+                    () -> client(audiencias, "k").desksFor("12", "Familiar"));
                 assertTrue(e.getMessage().contains(String.valueOf(status)), e.getMessage());
             }
         }
-    }
-
-    @Test
-    void leavesTheDeskPendingWhenTheAnswerHasNoDeskOrIsNotJson() throws Exception {
         for (String body : new String[] {"{}", "<html>proxy</html>"}) {
             try (FakeService audiencias = new FakeService().answering(200, body)) {
-                HttpHearingDeskClient client =
-                    new HttpHearingDeskClient(new ServiceConnection("Audiencias", audiencias.url(), null));
-
-                assertThrows(ServiceUnavailableException.class, () -> client.assignDesk("2026/00431/12", "Civil"));
+                assertThrows(ServiceUnavailableException.class, () -> client(audiencias, null).desksFor("12", "Civil"));
                 assertNull(audiencias.last().header("X-Api-Key"));
             }
         }
     }
 
     @Test
-    void leavesTheDeskPendingWhenAudienciasIsDownOrTooSlow() throws Exception {
+    void failsWhenAudienciasIsDownOrTooSlow() throws Exception {
         String url;
         try (FakeService audiencias = new FakeService()) {
             url = audiencias.url();
         }
         HttpHearingDeskClient down = new HttpHearingDeskClient(new ServiceConnection("Audiencias", url, "k"));
-        assertThrows(ServiceUnavailableException.class, () -> down.assignDesk("2026/00431/12", "Civil"));
+        assertThrows(ServiceUnavailableException.class, () -> down.desksFor("12", "Civil"));
 
         try (FakeService audiencias = new FakeService().slowerThan(ServiceConnection.TIMEOUT.toMillis() + 1_000)) {
-            HttpHearingDeskClient slow =
-                new HttpHearingDeskClient(new ServiceConnection("Audiencias", audiencias.url(), "k"));
-            assertThrows(ServiceUnavailableException.class, () -> slow.assignDesk("2026/00431/12", "Civil"));
+            assertThrows(ServiceUnavailableException.class, () -> client(audiencias, "k").desksFor("12", "Civil"));
         }
     }
 
