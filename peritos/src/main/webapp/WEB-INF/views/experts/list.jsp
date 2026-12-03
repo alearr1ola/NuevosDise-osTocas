@@ -204,6 +204,13 @@
         </div>
         <div class="modal-body">
           <p class="mb-0">El perito se registró correctamente y ya aparece en la lista de peritos.</p>
+          <c:if test="${not empty expertTemporaryPassword}">
+            <div class="temporary-password">
+              <span>Contraseña temporal para su primer acceso</span>
+              <strong><c:out value="${expertTemporaryPassword}" /></strong>
+              <small>Entréguela al perito. Solo se muestra esta vez y deberá cambiarla al entrar.</small>
+            </div>
+          </c:if>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Aceptar</button>

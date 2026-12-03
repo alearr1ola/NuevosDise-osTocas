@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.Map;
 import mx.edu.utez.judicial.peritos.dao.DuplicateExpertException;
 import mx.edu.utez.judicial.peritos.dao.ExpertDao;
+import mx.edu.utez.judicial.peritos.dao.InMemoryUserDao;
 import mx.edu.utez.judicial.peritos.dao.PeritosDaos;
 import mx.edu.utez.judicial.peritos.dao.SpecialtyCatalog;
+import mx.edu.utez.judicial.peritos.dao.UserDao;
 import mx.edu.utez.judicial.peritos.exception.NotFoundException;
 import mx.edu.utez.judicial.peritos.model.Expert;
 import mx.edu.utez.judicial.peritos.model.ExpertForm;
@@ -25,29 +27,39 @@ public class ExpertService {
     static final String LICENSE_TAKEN = "Ya existe un perito con esta cédula profesional.";
 
     private final ExpertDao expertDao;
+    private final UserDao userDao;
     private final SpecialtyCatalog specialties;
 
     public ExpertService() {
-        this(PeritosDaos.experts(), SpecialtyCatalog.getInstance());
+        this(PeritosDaos.experts(), PeritosDaos.users(), SpecialtyCatalog.getInstance());
     }
 
     public ExpertService(ExpertDao expertDao, SpecialtyCatalog specialties) {
+        this(expertDao, new InMemoryUserDao(), specialties);
+    }
+
+    public ExpertService(ExpertDao expertDao, UserDao userDao, SpecialtyCatalog specialties) {
         this.expertDao = expertDao;
+        this.userDao = userDao;
         this.specialties = specialties;
     }
 
-    public record Saving(Expert expert, Map<String, String> errors) {
+    public record Saving(Expert expert, Map<String, String> errors, String temporaryPassword) {
 
         public Saving {
             errors = errors == null ? Map.of() : Map.copyOf(errors);
         }
 
         static Saving saved(Expert expert) {
-            return new Saving(expert, Map.of());
+            return new Saving(expert, Map.of(), null);
+        }
+
+        static Saving registered(Expert expert, String temporaryPassword) {
+            return new Saving(expert, Map.of(), temporaryPassword);
         }
 
         static Saving rejected(Map<String, String> errors) {
-            return new Saving(null, errors);
+            return new Saving(null, errors, null);
         }
 
         public boolean isSaved() {
@@ -64,7 +76,8 @@ public class ExpertService {
             .filter(expert -> !expert.getId().equals(ownId))
             .toList();
         if (!errors.containsKey("email")
-                && others.stream().anyMatch(expert -> expert.getEmail().equalsIgnoreCase(form.getEmail()))) {
+                && (others.stream().anyMatch(expert -> expert.getEmail().equalsIgnoreCase(form.getEmail()))
+                    || userDao.emailTaken(form.getEmail(), ownId))) {
             errors.put("email", EMAIL_TAKEN);
         }
         if (!errors.containsKey("professionalLicense") && others.stream()
@@ -80,8 +93,10 @@ public class ExpertService {
             return Saving.rejected(errors);
         }
         Expert expert = form.toExpert(null, true);
+        String temporaryPassword = TemporaryPassword.generate();
         try {
-            return Saving.saved(expert.withId(expertDao.insert(expert)));
+            long id = expertDao.insert(expert, PasswordHasher.hash(temporaryPassword));
+            return Saving.registered(expert.withId(id), temporaryPassword);
         } catch (DuplicateExpertException e) {
             return Saving.rejected(duplicateError(e));
         }

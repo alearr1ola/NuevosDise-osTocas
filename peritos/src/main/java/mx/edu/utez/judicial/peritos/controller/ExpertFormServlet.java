@@ -31,6 +31,7 @@ public class ExpertFormServlet extends HttpServlet {
     public static final String FLASH_REGISTERED = "expertRegistered";
     public static final String FLASH_UPDATED = "expertUpdated";
     public static final String FLASH_SUCCESS = "flashSuccess";
+    public static final String FLASH_TEMPORARY_PASSWORD = "expertTemporaryPassword";
 
     private static final String VIEW = "/WEB-INF/views/experts/form.jsp";
     private static final String LIST = "/experts";
@@ -119,6 +120,7 @@ public class ExpertFormServlet extends HttpServlet {
         }
         if (id == null) {
             request.getSession().setAttribute(FLASH_REGISTERED, saving.expert().getFullName());
+            request.getSession().setAttribute(FLASH_TEMPORARY_PASSWORD, saving.temporaryPassword());
         } else {
             request.getSession().setAttribute(FLASH_SUCCESS,
                 "Se guardaron los cambios de " + saving.expert().getFullName() + ".");

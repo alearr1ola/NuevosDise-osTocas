@@ -847,6 +847,32 @@ button.list-action {
   background: #e4e9e0;
 }
 
+.temporary-password {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--mor-secondary-border);
+  border-radius: 14px;
+  background: var(--mor-secondary-surface);
+}
+
+.temporary-password span,
+.temporary-password small {
+  font-size: 14px;
+  line-height: 20px;
+  color: #404540;
+}
+
+.temporary-password strong {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: var(--mor-text);
+  user-select: all;
+}
+
 #statusModal .modal-footer {
   justify-content: flex-end;
   gap: 12px;
