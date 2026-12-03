@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import mx.edu.utez.judicial.peritos.model.User;
 import mx.edu.utez.judicial.peritos.service.AuthService;
+import mx.edu.utez.judicial.peritos.util.CurrentActor;
 import mx.edu.utez.judicial.peritos.util.SessionCookie;
 
 @WebFilter("/*")
@@ -48,7 +49,12 @@ public class AuthFilter extends HttpFilter {
             response.sendRedirect(request.getContextPath() + "/home");
             return;
         }
-        chain.doFilter(request, response);
+        CurrentActor.set(user.getFullName());
+        try {
+            chain.doFilter(request, response);
+        } finally {
+            CurrentActor.clear();
+        }
     }
 
     private static void sendToLogin(HttpServletRequest request, HttpServletResponse response) throws IOException {

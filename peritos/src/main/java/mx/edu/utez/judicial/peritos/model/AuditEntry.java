@@ -2,6 +2,7 @@ package mx.edu.utez.judicial.peritos.model;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import mx.edu.utez.judicial.peritos.util.CurrentActor;
 
 public class AuditEntry {
 
@@ -40,9 +41,9 @@ public class AuditEntry {
     }
 
     public static AuditEntry ofExpert(AuditAction action, Expert expert, String reason) {
-        return new AuditEntry(null, LocalDateTime.now(), ACTOR_USER, null, action.name(), ENTITY_EXPERT,
-            String.valueOf(expert.getId()), expert.getFullName(), null, expert.isActive() ? "ACTIVE" : "INACTIVE",
-            reason);
+        return new AuditEntry(null, LocalDateTime.now(), ACTOR_USER, CurrentActor.name(), action.name(),
+            ENTITY_EXPERT, String.valueOf(expert.getId()), expert.getFullName(), null,
+            expert.isActive() ? "ACTIVE" : "INACTIVE", reason);
     }
 
     public AuditEntry withId(Long newId) {
