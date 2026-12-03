@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import mx.edu.utez.judicial.peritos.filter.AuthFilter;
+import mx.edu.utez.judicial.peritos.model.User;
 import mx.edu.utez.judicial.peritos.service.AuditLogService;
 import mx.edu.utez.judicial.peritos.service.ExpertService;
 
@@ -13,6 +15,7 @@ import mx.edu.utez.judicial.peritos.service.ExpertService;
 public class HomeServlet extends HttpServlet {
 
     private static final String VIEW = "/WEB-INF/views/home/home.jsp";
+    private static final String EXPERT_VIEW = "/WEB-INF/views/home/expert-home.jsp";
     private static final int RECENT_ACTIVITY = 3;
 
     private final ExpertService expertService = new ExpertService();
@@ -21,6 +24,11 @@ public class HomeServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        User user = (User) request.getSession().getAttribute(AuthFilter.SESSION_USER);
+        if (user.isExpert()) {
+            request.getRequestDispatcher(EXPERT_VIEW).forward(request, response);
+            return;
+        }
         request.setAttribute("summary", expertService.summary());
         request.setAttribute("recentActivity", auditLogService.recent(RECENT_ACTIVITY));
         request.getRequestDispatcher(VIEW).forward(request, response);

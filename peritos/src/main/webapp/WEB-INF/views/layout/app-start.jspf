@@ -1,3 +1,6 @@
+<c:if test="${sessionScope.currentUser.expert}">
+  <c:set var="navRole" value="expert" />
+</c:if>
 <body>
 <div class="app-shell">
   <aside class="app-sidebar">
@@ -60,11 +63,11 @@
       </c:choose>
     </ul>
 
-    <div class="app-sidebar-footer">
-      <span class="app-nav-link is-soon">
-        <span class="icon-sign-out" aria-hidden="true"></span> Cerrar sesión <span class="soon-tag">Pronto</span>
-      </span>
-    </div>
+    <form class="app-sidebar-footer" method="post" action="${ctx}/logout">
+      <button type="submit" class="app-nav-link">
+        <span class="icon-sign-out" aria-hidden="true"></span> Cerrar sesión
+      </button>
+    </form>
   </aside>
 
   <main class="app-main">
@@ -97,9 +100,18 @@
         </c:choose>
       </nav>
       <div class="app-bar-end">
-        <a class="app-bar-notifications" href="${ctx}/notifications">
-          <i class="bi bi-bell" aria-hidden="true"></i> Notificaciones
-        </a>
+        <c:choose>
+          <c:when test="${navRole == 'expert'}">
+            <span class="app-bar-notifications is-soon">
+              <i class="bi bi-bell" aria-hidden="true"></i> Notificaciones
+            </span>
+          </c:when>
+          <c:otherwise>
+            <a class="app-bar-notifications" href="${ctx}/notifications">
+              <i class="bi bi-bell" aria-hidden="true"></i> Notificaciones
+            </a>
+          </c:otherwise>
+        </c:choose>
         <c:if test="${not empty sessionScope.currentUser}">
           <span class="app-bar-divider" aria-hidden="true"></span>
           <%@ include file="/WEB-INF/views/layout/user-chip.jspf" %>

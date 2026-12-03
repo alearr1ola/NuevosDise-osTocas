@@ -10,6 +10,90 @@
     transform 0.15s ease;
 }
 
+.app-bar-notifications.is-soon {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.app-sidebar-footer .app-nav-link {
+  border: 0;
+}
+
+.user-menu-card {
+  width: 280px;
+  padding: 18px 18px 12px;
+  border: 1px solid var(--mor-white);
+  border-radius: 16px;
+  background: linear-gradient(rgba(228, 233, 224, 0.08), rgba(228, 233, 224, 0.08)),
+    linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 5px 30px rgba(46, 59, 43, 0.16), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+.user-menu-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-menu-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--mor-text);
+}
+
+.user-menu-role,
+.user-menu-email {
+  font-size: 14px;
+  color: #404540;
+}
+
+.user-menu-email {
+  margin: 12px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-menu-divider {
+  margin: 12px 0;
+  border-color: rgba(111, 127, 106, 0.35);
+  opacity: 1;
+}
+
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 52px;
+  padding: 0 12px 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--mor-text);
+  text-align: left;
+}
+
+.user-menu-item:hover,
+.user-menu-item:focus-visible {
+  background: rgba(228, 238, 220, 0.85);
+}
+
+.user-menu-item .bi {
+  font-size: 20px;
+}
+
+.user-menu-item .icon-sign-out {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  background: url("../shared/img/icon-sign-out.svg") center / contain no-repeat;
+}
+
 .app-nav-link:not(.is-soon):not(.active):hover {
   background: rgba(228, 238, 220, 0.85);
   border-color: rgba(111, 127, 106, 0.35);
