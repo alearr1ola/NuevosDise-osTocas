@@ -5,6 +5,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import mx.edu.utez.judicial.tocas.db.Persistence;
+import mx.edu.utez.judicial.tocas.domain.Domain;
 import mx.edu.utez.judicial.tocas.model.User;
 import mx.edu.utez.judicial.tocas.service.AuthService;
 import mx.edu.utez.judicial.tocas.service.BusinessException;
@@ -42,6 +44,9 @@ public class LoginController extends BaseController {
             if (old != null) old.invalidate(); // avoid session fixation
             HttpSession session = request.getSession(true);
             session.setAttribute("user", user);
+            if (Persistence.isMySql()) { // same session also opens the /api/v1/magistrate endpoints
+                session.setAttribute("tocasUser", new Domain.SessionUser(user.getId(), user.getEmail(), user.getFullName(), Domain.MAGISTRADO));
+            }
             session.setMaxInactiveInterval(30 * 60);
             redirect(request, response, "/home");
         } catch (BusinessException e) {

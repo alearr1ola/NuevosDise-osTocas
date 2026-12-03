@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 import mx.edu.utez.judicial.common.api.ApiError;
 import mx.edu.utez.judicial.common.api.ApiJson;
 import mx.edu.utez.judicial.tocas.db.DataAccessException;
+import mx.edu.utez.judicial.tocas.db.Persistence;
 import mx.edu.utez.judicial.tocas.db.TocasDaos;
 import mx.edu.utez.judicial.tocas.domain.Domain;
 import mx.edu.utez.judicial.tocas.domain.Domain.SessionUser;
@@ -42,7 +43,7 @@ public abstract class BaseApiServlet extends HttpServlet {
         resp.setCharacterEncoding("UTF-8");
         resp.setContentType("application/json");
         try {
-            TocasDaos.requireReady();
+            Persistence.requireMySql();
             super.service(req, resp);
         } catch (TocasException e) {
             fail(resp, e.status(), e.code(), e.getMessage());
@@ -51,7 +52,12 @@ public abstract class BaseApiServlet extends HttpServlet {
                 fail(resp, 409, "CONSTRAINT_VIOLATION", "La operación viola una restricción (dato duplicado o registro en uso).");
             } else {
                 LOG.log(Level.SEVERE, "Error de base de datos", e);
-                fail(resp, 500, "DATABASE_ERROR", "Error de base de datos.");
+                if (Persistence.isUnavailable(e)) {
+                    Persistence.reportFailure(e);
+                    fail(resp, 503, "DATABASE_UNAVAILABLE", "La base de datos no está disponible: el sistema pasa al Modo Respaldo (RAM).");
+                } else {
+                    fail(resp, 500, "DATABASE_ERROR", "Error de base de datos.");
+                }
             }
         } catch (RuntimeException e) {
             LOG.log(Level.SEVERE, "Error interno", e);

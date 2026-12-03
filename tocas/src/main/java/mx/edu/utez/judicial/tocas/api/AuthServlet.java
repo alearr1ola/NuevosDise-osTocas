@@ -68,6 +68,10 @@ public class AuthServlet extends BaseApiServlet {
         session.setMaxInactiveInterval(3600);
         SessionUser su = new SessionUser(user.id(), user.email(), user.fullName(), user.role());
         session.setAttribute(SESSION_USER, su);
+        if ("MAGISTRADO".equals(user.role())) { // the same login also opens the magistrate screens
+            mx.edu.utez.judicial.tocas.model.User screenUser = new mx.edu.utez.judicial.tocas.dao.UserDao().findById(user.id());
+            if (screenUser != null) session.setAttribute("user", screenUser);
+        }
         TocasDaos.audit().log(su.id(), "LOGIN", "users", su.email());
         send(resp, 200, su);
     }

@@ -357,3 +357,10 @@ body { font-size: .92rem; }
 .kv-row span { color: var(--ink-2); } .kv-row strong { font-weight: 700; }
 @media (max-width: 1199px) { .hearing-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 575px) { .log-form-row { grid-template-columns: 1fr; } }
+
+
+/* Indicador discreto de persistencia (barra lateral): punto verde = BD: MySQL, punto ámbar = Modo Respaldo: RAM */
+.sb-persist { display: flex; align-items: center; gap: .45rem; margin: 0 0 .6rem; padding: .35rem .6rem; border-radius: 999px; font-size: .72rem; line-height: 1.2; color: var(--ink-2); background: rgba(255,255,255,.55); border: 1px solid var(--sage-3); }
+.sb-persist-dot { width: .55rem; height: .55rem; border-radius: 50%; flex: none; background: #9aa09a; }
+.sb-persist.is-mysql .sb-persist-dot { background: #2e9d4f; box-shadow: 0 0 0 3px rgba(46,157,79,.18); }
+.sb-persist.is-ram .sb-persist-dot { background: #f2a516; box-shadow: 0 0 0 3px rgba(242,165,22,.22); }

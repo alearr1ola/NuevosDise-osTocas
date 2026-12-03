@@ -13,6 +13,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -39,9 +42,13 @@ public class ResolutionService {
     }
 
     public int countDrafts(User user) {
+        List<Appeal> owned = appealDao.findByOwner(user.getId());
+        List<Integer> ids = new ArrayList<>();
+        for (Appeal a : owned) ids.add(a.getId());
+        Map<Integer, Resolution> byAppeal = resolutionDao.findByAppeals(ids);
         int count = 0;
-        for (Appeal a : appealDao.findByOwner(user.getId())) {
-            Resolution r = resolutionDao.findByAppeal(a.getId());
+        for (Appeal a : owned) {
+            Resolution r = byAppeal.get(a.getId());
             if (r != null && r.isDraft() && !a.isConcluded()) count++;
         }
         return count;

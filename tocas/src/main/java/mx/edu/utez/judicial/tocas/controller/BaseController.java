@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import mx.edu.utez.judicial.tocas.db.Persistence;
 import mx.edu.utez.judicial.tocas.model.User;
 
 import java.io.IOException;
@@ -22,6 +23,7 @@ public abstract class BaseController extends HttpServlet {
 
     /** Forwards to /WEB-INF/views/{view}.jsp */
     protected void render(HttpServletRequest request, HttpServletResponse response, String view) throws ServletException, IOException {
+        request.setAttribute("persistMode", Persistence.isMySql() ? "MYSQL" : "RAM"); // sidebar badge
         request.getRequestDispatcher("/WEB-INF/views/" + view + ".jsp").forward(request, response);
     }
 

@@ -19,6 +19,12 @@
     <a class="sb-link ${active == 'settings' ? 'active' : ''}" href="${ctx}/settings"><t:icon name="settings" size="20"/> Configuración</a>
   </nav>
   <div class="sb-foot">
+    <c:set var="pm" value="${empty requestScope.persistMode ? '' : requestScope.persistMode}"/>
+    <div class="sb-persist ${pm == 'MYSQL' ? 'is-mysql' : pm == 'RAM' ? 'is-ram' : ''}" id="persistBadge" data-url="${ctx}/api/v1/health?probe=1" data-mode="${pm}" role="status" aria-live="polite" title="Estado de la persistencia">
+      <span class="sb-persist-dot" aria-hidden="true"></span>
+      <span class="sb-persist-text">${pm == 'MYSQL' ? 'BD: MySQL' : pm == 'RAM' ? 'Modo Respaldo: RAM' : 'Comprobando…'}</span>
+    </div>
+    <script src="${ctx}/assets/js/persistence-badge.js" defer></script>
     <form method="post" action="${ctx}/logout"><button class="sb-link" type="submit"><t:icon name="logout" size="20"/> Cerrar sesión</button></form>
   </div>
 </aside>

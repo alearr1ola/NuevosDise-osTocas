@@ -58,3 +58,12 @@ concluir toca) y Bitácora · Agenda (calendario y día seleccionado) · Notific
 | --- | --- |
 | `GET /api/v1/health` | Comprueba que la aplicación está desplegada. No pide sesión |
 | `POST /api/v1/appeals/{id}/resolution/autosave` | Autoguarda el borrador de la resolución. Pide sesión |
+
+
+## Persistencia híbrida (MySQL por defecto, respaldo en RAM)
+
+- Con `TOCAS_DB_URL`, `TOCAS_DB_USER` y `TOCAS_DB_PASSWORD` y MySQL encendido, las pantallas y `/api/v1/...` leen y escriben en `sgj_tocas`.
+- Sin variables, con Docker apagado o si la conexión falla, las pantallas siguen funcionando con `MemoryStore` (sin errores 500) y la API responde `503 PERSISTENCE_RAM_MODE`. Cada 10 s se vuelve a intentar MySQL.
+- Los datos semilla de `MemoryStore` se cargan idénticos en MySQL (`TocasSeed`). El reemplazo completo ocurre la primera vez, al cambiar `SEED_VERSION` o con `TOCAS_SEED_RESET=true`; en los demás arranques solo se insertan los registros que falten, para no pisar cambios hechos desde las pantallas.
+- La barra lateral muestra `BD: MySQL` (punto verde) o `Modo Respaldo: RAM` (punto ámbar). `GET /api/v1/health` incluye `persistence`.
+- Cuentas API (MySQL): `admin@tocas.test` / `Admin2026!` (ADMINISTRADOR) y `admintocas@tocas.test` / `AdminTocas2026!` (ADMIN_TOCAS). Los magistrados son los mismos de las pantallas.
