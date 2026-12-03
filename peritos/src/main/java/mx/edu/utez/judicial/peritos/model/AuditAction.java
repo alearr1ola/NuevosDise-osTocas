@@ -5,7 +5,8 @@ public enum AuditAction {
     EXPERT_UPDATED("Editó los datos del perito"),
     DOCUMENT_UPLOADED("Subió un documento del perito"),
     EXPERT_DEACTIVATED("Desactivó al perito"),
-    EXPERT_ACTIVATED("Activó al perito");
+    EXPERT_ACTIVATED("Activó al perito"),
+    EXPERT_PASSWORD_ISSUED("Generó una contraseña temporal para el perito");
 
     private final String label;
 

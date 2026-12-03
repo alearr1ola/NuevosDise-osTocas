@@ -508,7 +508,8 @@ a.app-bar-notifications:hover {
   margin-left: auto;
 }
 
-#expertForm .section-card {
+#expertForm .section-card,
+#expertAccess .section-card {
   margin-bottom: 20px;
   border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: 14px;
@@ -519,7 +520,8 @@ a.app-bar-notifications:hover {
   box-shadow: 0 6px 18px rgba(35, 45, 31, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.6);
 }
 
-#expertForm .section-card-body {
+#expertForm .section-card-body,
+#expertAccess .section-card-body {
   padding: 28px;
 }
 
@@ -556,7 +558,8 @@ a.app-bar-notifications:hover {
   line-height: 20px;
 }
 
-#expertForm .section-card-title {
+#expertForm .section-card-title,
+#expertAccess .section-card-title {
   font-family: var(--mor-font-title);
   font-size: 24px;
   line-height: 32px;

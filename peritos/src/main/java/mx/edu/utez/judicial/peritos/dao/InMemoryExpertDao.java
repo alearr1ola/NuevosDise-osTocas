@@ -56,6 +56,12 @@ public class InMemoryExpertDao implements ExpertDao {
     }
 
     @Override
+    public synchronized void issueAccountPassword(Expert expert, String passwordHash) {
+        accounts.issueExpertPassword(expert, passwordHash);
+        auditLog.record(AuditEntry.ofExpert(AuditAction.EXPERT_PASSWORD_ISSUED, expert, null));
+    }
+
+    @Override
     public synchronized long insert(Expert expert, String accountPasswordHash) {
         rejectDuplicates(expert, null);
         long id = nextId.getAndIncrement();

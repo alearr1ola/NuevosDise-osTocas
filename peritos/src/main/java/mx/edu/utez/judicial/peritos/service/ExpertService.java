@@ -124,6 +124,13 @@ public class ExpertService {
             .orElseThrow(() -> new NotFoundException("El perito que busca no existe."));
     }
 
+    public String issueTemporaryPassword(long id) {
+        Expert expert = get(id);
+        String temporaryPassword = TemporaryPassword.generate();
+        expertDao.issueAccountPassword(expert, PasswordHasher.hash(temporaryPassword));
+        return temporaryPassword;
+    }
+
     public Saving update(long id, ExpertForm form) {
         Expert current = get(id);
         Map<String, String> errors = validate(form, id);

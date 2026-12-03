@@ -381,7 +381,7 @@ window.expertSuggest = (function () {
 
   form.addEventListener('input', function () { dirty = true; });
   form.addEventListener('change', function () { dirty = true; });
-  form.addEventListener('submit', function () { leaving = true; });
+  document.addEventListener('submit', function () { leaving = true; });
 
   document.addEventListener('click', function (event) {
     const link = event.target.closest('a[href]');
@@ -400,6 +400,31 @@ window.expertSuggest = (function () {
         window.location.href = link.href;
       }
     });
+  });
+
+  document.querySelectorAll('form[data-confirm]').forEach(function (confirmed) {
+    confirmed.addEventListener('submit', function (event) {
+      if (confirmed.dataset.confirmed === 'true') {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      window.peritosConfirm({
+        title: confirmed.dataset.confirmTitle,
+        text: confirmed.dataset.confirmText,
+        cancelText: confirmed.dataset.confirmCancel,
+        acceptText: confirmed.dataset.confirmAccept,
+        accept: function () {
+          confirmed.dataset.confirmed = 'true';
+          leaving = true;
+          confirmed.submit();
+        }
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-open-on-load]').forEach(function (modal) {
+    bootstrap.Modal.getOrCreateInstance(modal).show();
   });
 
   window.addEventListener('beforeunload', function (event) {

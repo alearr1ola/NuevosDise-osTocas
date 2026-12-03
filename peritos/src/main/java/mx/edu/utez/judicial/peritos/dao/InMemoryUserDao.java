@@ -74,6 +74,18 @@ public class InMemoryUserDao implements UserDao {
             stored.active()));
     }
 
+    synchronized void issueExpertPassword(Expert expert, String passwordHash) {
+        Optional<Stored> account = accountsById.values().stream()
+            .filter(stored -> expert.getId().equals(stored.expertId()))
+            .findFirst();
+        if (account.isPresent()) {
+            updatePassword(account.get().id(), passwordHash, true);
+        } else {
+            insert(expert.getFirstName(), expert.getLastName(), expert.getEmail(), UserRole.EXPERT, expert.getId(),
+                passwordHash, true);
+        }
+    }
+
     void updateExpertAccount(Expert expert) {
         accountsById.replaceAll((key, stored) -> expert.getId().equals(stored.expertId())
             ? new Stored(stored.id(), expert.getFirstName(), expert.getLastName(),

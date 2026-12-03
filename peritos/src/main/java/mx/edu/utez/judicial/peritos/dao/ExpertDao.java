@@ -19,4 +19,6 @@ public interface ExpertDao {
     void update(Expert expert);
 
     void changeStatus(long id, boolean active, String reason);
+
+    void issueAccountPassword(Expert expert, String passwordHash);
 }

@@ -155,4 +155,49 @@
   </section>
 </form>
 
+<c:if test="${editing}">
+  <div id="expertAccess">
+    <section class="section-card">
+      <div class="section-card-body">
+        <h2 class="section-card-title">Acceso al sistema</h2>
+        <p class="section-card-text mb-3">
+          El perito entra con su correo electrónico. Si todavía no tiene contraseña o la olvidó, genere una contraseña
+          temporal; la anterior dejará de funcionar.
+        </p>
+        <form method="post" action="${ctx}/experts/password" data-confirm
+              data-confirm-title="Generar contraseña temporal"
+              data-confirm-text="Se generará una contraseña nueva para <c:out value='${form.firstName} ${form.lastName}' />. La contraseña anterior dejará de funcionar."
+              data-confirm-cancel="Cancelar" data-confirm-accept="Generar contraseña">
+          <input type="hidden" name="id" value="${expertId}">
+          <button type="submit" class="btn btn-secondary"><i class="bi bi-key" aria-hidden="true"></i> Generar contraseña temporal</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</c:if>
+
+<c:if test="${not empty issuedPassword}">
+  <div class="modal fade modal-mor" id="issuedPasswordModal" tabindex="-1" aria-labelledby="issuedPasswordTitle"
+       aria-hidden="true" data-open-on-load>
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="issuedPasswordTitle">Contraseña temporal generada</h2>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">Se generó una contraseña temporal para <c:out value="${issuedPassword.name}" />.</p>
+          <div class="temporary-password">
+            <span>Contraseña temporal para su próximo acceso</span>
+            <strong><c:out value="${issuedPassword.password}" /></strong>
+            <small>Entréguela al perito. Solo se muestra esta vez y deberá cambiarla al entrar.</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</c:if>
+
 <%@ include file="/WEB-INF/views/layout/app-end.jspf" %>

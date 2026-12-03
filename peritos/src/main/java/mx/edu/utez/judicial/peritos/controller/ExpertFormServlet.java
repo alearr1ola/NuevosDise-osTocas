@@ -55,6 +55,11 @@ public class ExpertFormServlet extends HttpServlet {
                 return;
             }
         }
+        Object issued = request.getSession().getAttribute(ExpertPasswordServlet.FLASH_ISSUED_PASSWORD);
+        if (issued != null) {
+            request.getSession().removeAttribute(ExpertPasswordServlet.FLASH_ISSUED_PASSWORD);
+            request.setAttribute(ExpertPasswordServlet.FLASH_ISSUED_PASSWORD, issued);
+        }
         show(request, response, id, form, Map.of());
     }
 

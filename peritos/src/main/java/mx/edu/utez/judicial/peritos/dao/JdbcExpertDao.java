@@ -125,6 +125,24 @@ public class JdbcExpertDao implements ExpertDao {
     }
 
     @Override
+    public void issueAccountPassword(Expert expert, String passwordHash) {
+        try (Connection connection = database.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                JdbcUserDao.issueExpertPassword(connection, expert, passwordHash);
+                JdbcAuditLogDao.record(connection, AuditEntry.ofExpert(AuditAction.EXPERT_PASSWORD_ISSUED, expert,
+                    null));
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not issue a password for the expert " + expert.getId(), e);
+        }
+    }
+
+    @Override
     public void update(Expert expert) {
         String sql = "UPDATE experts SET first_name = ?, last_name = ?, email = ?, phone = ?, "
             + "professional_license = ?, specialty = ?, certification_status = ?, certification_expiry = ? "

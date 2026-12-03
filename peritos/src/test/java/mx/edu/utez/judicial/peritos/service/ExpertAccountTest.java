@@ -34,4 +34,30 @@ class ExpertAccountTest {
         assertFalse(saving.isSaved());
         assertEquals(ExpertService.EMAIL_TAKEN, saving.errors().get("email"));
     }
+
+    @Test
+    void anExpertWithoutAccountGetsOneWithATemporaryPassword() {
+        long id = experts.insert(ExpertServiceTest.form("luis@peritos.mx", "2").toExpert(null, true));
+
+        String password = service.issueTemporaryPassword(id);
+
+        UserAccount account = experts.accounts().findByEmail("luis@peritos.mx").orElseThrow();
+        assertTrue(account.user().isMustChangePassword());
+        assertTrue(PasswordHasher.matches(password, account.passwordHash()));
+    }
+
+    @Test
+    void aNewTemporaryPasswordReplacesTheOldOne() {
+        ExpertService.Saving saving = service.register(ExpertServiceTest.form("ana@peritos.mx", "1"));
+        UserAccount before = experts.accounts().findByEmail("ana@peritos.mx").orElseThrow();
+        experts.accounts().updatePassword(before.user().getId(), PasswordHasher.hash("Propia2026"), false);
+
+        String password = service.issueTemporaryPassword(saving.expert().getId());
+
+        UserAccount after = experts.accounts().findByEmail("ana@peritos.mx").orElseThrow();
+        assertEquals(before.user().getId(), after.user().getId());
+        assertTrue(after.user().isMustChangePassword());
+        assertTrue(PasswordHasher.matches(password, after.passwordHash()));
+        assertFalse(PasswordHasher.matches("Propia2026", after.passwordHash()));
+    }
 }

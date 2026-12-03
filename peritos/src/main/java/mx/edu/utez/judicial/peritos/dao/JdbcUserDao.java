@@ -80,6 +80,18 @@ public class JdbcUserDao implements UserDao {
             expert.getId(), passwordHash, true);
     }
 
+    static void issueExpertPassword(Connection connection, Expert expert, String passwordHash) throws SQLException {
+        String sql = "UPDATE users SET password_hash = ?, must_change_password = TRUE WHERE expert_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, passwordHash);
+            statement.setLong(2, expert.getId());
+            if (statement.executeUpdate() > 0) {
+                return;
+            }
+        }
+        insertExpertAccount(connection, expert, passwordHash);
+    }
+
     static void updateExpertAccount(Connection connection, Expert expert) throws SQLException {
         String sql = "UPDATE users SET first_name = ?, last_name = ?, email = ? WHERE expert_id = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
