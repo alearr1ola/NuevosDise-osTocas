@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="f" uri="http://utez.edu.mx/tocas/format" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="terminada" value="${param.modo == 'consulta' or appeal.concluded}" scope="request"/>
 <c:set var="ro" value="${terminada}"/>
@@ -17,7 +18,7 @@
     </c:if>
     <t:writeResolutionButton appeal="${appeal}" resolution="${resolution}"/>
   </jsp:attribute>
-  <jsp:attribute name="scripts"><script src="${ctx}/assets/js/upload.js"></script></jsp:attribute>
+  <jsp:attribute name="scripts"><script src="${ctx}/assets/js/upload.js"></script><script src="${ctx}/assets/js/resolution-download.js"></script></jsp:attribute>
   <jsp:body>
   <div class="row g-3">
     <div class="col-lg-8">
@@ -31,7 +32,18 @@
             <div><span>Versión</span><strong>${resolution.version}</strong></div>
           </div>
           <div class="doc-row"><t:icon name="doc" size="20"/><div><strong>${resolution.draft && !cq ? 'Proyecto de resolución' : 'Resolución'}</strong><small>Documento · ${resolution.pages} páginas</small></div>
-            <a class="btn btn-outline-g btn-sm" href="${ctx}${resolution.draft && !noWrite ? '/tocas/resolution/edit' : '/tocas/resolution/preview'}?id=${appeal.id}">Abrir</a></div>
+            <div class="doc-actions"><a class="btn btn-outline-g btn-sm" href="${ctx}${resolution.draft && !noWrite ? '/tocas/resolution/edit' : '/tocas/resolution/preview'}?id=${appeal.id}">Abrir</a>
+            <button class="btn btn-outline-g btn-sm" type="button" data-download-doc="resolucion-${fn:replace(appeal.number, '/', '-')}.doc" data-template="resolutionDoc" title="Descargar la versión digital (Word)">Descargar</button></div></div>
+          <%-- Contenido del documento que descarga «Descargar» (assets/js/resolution-download.js): la misma hoja de la vista previa --%>
+          <template id="resolutionDoc">
+            <p class="head"><b>PODER JUDICIAL DEL ESTADO</b><br><span><c:out value="${appeal.roomName}"/> · Segunda instancia</span></p>
+            <h1>RESOLUCIÓN</h1>
+            <p class="sub">Toca <c:out value="${appeal.number}"/> · <c:out value="${appeal.parties}"/></p>
+            <h2>RESULTANDO</h2><div class="text">${resolution.resultando}</div>
+            <h2>CONSIDERANDO</h2><div class="text">${resolution.considerando}</div>
+            <h2>RESUELVE</h2><div class="text">${resolution.resuelve}</div>
+            <p class="sign">______________________________<br><c:out value="${sessionScope.user.fullName}"/> · <c:out value="${sessionScope.user.roleTitle}"/></p>
+          </template>
           <div class="p-3">
             <c:if test="${resolution.draft && !noWrite}"><p class="small">Al finalizar, la resolución ya no podrá editarse.</p></c:if>
             <c:if test="${resolution.draft && !noWrite && !hearingHeld}"><div class="info-box mb-3">Puede redactar el proyecto desde ahora. Se finaliza después de concluir la ponencia${empty pendingHearing ? '' : ' del '.concat(f:dateNum(pendingHearing.date))}.</div></c:if>
@@ -56,7 +68,8 @@
         <div class="doc-row"><t:icon name="doc" size="20"/>
           <div><strong>Resolución firmada</strong>
             <small><c:choose><c:when test="${resolution != null && resolution.signed}">PDF · ${resolution.signedPages} páginas · cargado el ${f:dateNum(resolution.signedUploadedAt.toLocalDate())}</c:when><c:when test="${cq}">Resolución firmada y cargada</c:when><c:otherwise>Aún no se ha cargado el PDF escaneado</c:otherwise></c:choose></small></div>
-          <c:if test="${resolution != null && resolution.signed}"><a class="btn btn-outline-g btn-sm" target="_blank" href="${ctx}/tocas/resolution/signed?id=${appeal.id}">Abrir</a></c:if></div>
+          <c:if test="${resolution != null && resolution.signed}"><div class="doc-actions"><a class="btn btn-outline-g btn-sm" target="_blank" href="${ctx}/tocas/resolution/signed?id=${appeal.id}">Abrir</a>
+            <a class="btn btn-outline-g btn-sm" href="${ctx}/tocas/resolution/signed?id=${appeal.id}" download="resolucion-firmada-${fn:replace(appeal.number, '/', '-')}.pdf" title="Descargar el PDF firmado">Descargar</a></div></c:if></div>
         <c:if test="${resolution != null && !resolution.signed && !cq}"><div class="p-3">
           <p class="small">Imprima la resolución, fírmela y súbala escaneada en PDF.</p>
           <c:choose><c:when test="${resolution.finalized && !ro}"><button class="btn btn-dark-g" type="button" data-bs-toggle="modal" data-bs-target="#uploadModal">Subir resolución firmada</button></c:when>
